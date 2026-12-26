@@ -1,0 +1,232 @@
+import Link from "next/link";
+import { Users, Power, Trash2, HeartHandshake } from "lucide-react";
+import {
+  softDeleteStudentAction,
+  toggleStudentStatusAction,
+} from "@/actions/admin";
+import { CreateStudentForm } from "@/components/admin/student-form";
+import { EmptyState } from "@/components/design-system/empty-state";
+import { StatusBadge } from "@/components/design-system/status-badge";
+import { AppShell } from "@/components/layout/app-shell";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { requireRole } from "@/lib/auth/guards";
+import { toBanglaDigits } from "@/lib/bangla";
+import { formatLocalBangladeshPhone } from "@/lib/phone";
+import {
+  listClassesAndBatches,
+  listStudentsWithGuardians,
+} from "@/services/admin";
+import { cn } from "@/lib/utils";
+
+interface StudentsPageProps {
+  searchParams: Promise<{ batch?: string }>;
+}
+
+export default async function AdminStudentsPage({
+  searchParams,
+}: StudentsPageProps) {
+  const { user, membership } = await requireRole(["admin"]);
+  const params = await searchParams;
+  const activeBatchFilter = params.batch ?? undefined;
+
+  const [{ classes, batches }, students] = await Promise.all([
+    listClassesAndBatches(membership.centerId),
+    listStudentsWithGuardians(membership.centerId, activeBatchFilter),
+  ]);
+
+  const todayIso = new Date().toISOString().slice(0, 10);
+
+  return (
+    <AppShell
+      role="admin"
+      centerName={membership.centerName}
+      userName={user.fullName}
+      showLogout
+    >
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-extrabold text-foreground">
+              শিক্ষার্থী নিবন্ধন ও তালিকা
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              নতুন শিক্ষার্থী ভর্তি করুন এবং ব্যাচ অনুযায়ী তালিকা দেখুন।
+            </p>
+          </div>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/admin/guardians">
+              <HeartHandshake className="h-4 w-4" aria-hidden="true" />
+              <span>অভিভাবক যুক্ত করুন</span>
+            </Link>
+          </Button>
+        </div>
+
+        {/* Register Student */}
+        <Card>
+          <CardHeader>
+            <CardTitle>নতুন শিক্ষার্থী ভর্তি করুন</CardTitle>
+            <CardDescription>
+              {batches.length === 0
+                ? "শিক্ষার্থী ভর্তি করার আগে ব্যবস্থাপনা পাতা থেকে শ্রেণি ও ব্যাচ তৈরি করুন।"
+                : "মূল তথ্যগুলো পূরণ করে এক ক্লিকে শিক্ষার্থী নিবন্ধন করুন।"}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <CreateStudentForm
+              classes={classes}
+              batches={batches}
+              todayIso={todayIso}
+            />
+          </CardContent>
+        </Card>
+
+        {/* Batch Filter Chips */}
+        {batches.length > 0 ? (
+          <div className="flex flex-wrap gap-2" role="navigation" aria-label="ব্যাচ ফিল্টার">
+            <Link
+              href="/admin/students"
+              className={cn(
+                "rounded-full border px-4 py-2 text-sm font-bold transition-colors",
+                !activeBatchFilter
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card text-foreground hover:bg-secondary",
+              )}
+            >
+              সব ব্যাচ
+            </Link>
+            {batches.map((batch) => (
+              <Link
+                key={batch.id}
+                href={`/admin/students?batch=${batch.id}`}
+                className={cn(
+                  "rounded-full border px-4 py-2 text-sm font-bold transition-colors",
+                  activeBatchFilter === batch.id
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card text-foreground hover:bg-secondary",
+                )}
+              >
+                {batch.className} — {batch.name}
+              </Link>
+            ))}
+          </div>
+        ) : null}
+
+        {/* Student List */}
+        <section aria-label="শিক্ষার্থীর তালিকা" className="space-y-3">
+          <h2 className="text-lg font-bold text-foreground">
+            মোট শিক্ষার্থী ({toBanglaDigits(students.length)} জন)
+          </h2>
+
+          {students.length === 0 ? (
+            <EmptyState
+              icon={Users}
+              title="কোনো শিক্ষার্থী পাওয়া যায়নি"
+              description="উপরের ফর্ম থেকে নতুন শিক্ষার্থী নিবন্ধন করুন অথবা অন্য ব্যাচ বাছাই করুন।"
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {students.map((student) => (
+                <Card key={student.id}>
+                  <CardHeader className="pb-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg bg-accent px-2 text-sm font-extrabold text-primary">
+                            রোল {toBanglaDigits(student.rollNumber)}
+                          </span>
+                          <CardTitle className="truncate">
+                            {student.fullName}
+                          </CardTitle>
+                        </div>
+                        <CardDescription className="mt-1">
+                          {student.className} • {student.batchName}
+                          {student.schoolName ? ` • ${student.schoolName}` : ""}
+                        </CardDescription>
+                      </div>
+                      <StatusBadge status={student.status} />
+                    </div>
+                  </CardHeader>
+
+                  <CardContent className="space-y-3">
+                    <div className="rounded-xl bg-secondary/50 px-3 py-2 text-sm">
+                      <span className="font-semibold text-muted-foreground">
+                        অভিভাবক:{" "}
+                      </span>
+                      {student.guardians.length === 0 ? (
+                        <span className="text-status-pending-fg font-semibold">
+                          যুক্ত করা হয়নি
+                        </span>
+                      ) : (
+                        <span className="font-medium text-foreground">
+                          {student.guardians
+                            .map(
+                              (g) =>
+                                `${g.guardianName} (${g.relationship}${
+                                  g.guardianPhone
+                                    ? ` • ${formatLocalBangladeshPhone(g.guardianPhone)}`
+                                    : ""
+                                })`,
+                            )
+                            .join(", ")}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <form action={toggleStudentStatusAction}>
+                        <input
+                          type="hidden"
+                          name="studentId"
+                          value={student.id}
+                        />
+                        <input
+                          type="hidden"
+                          name="nextStatus"
+                          value={
+                            student.status === "active" ? "inactive" : "active"
+                          }
+                        />
+                        <Button type="submit" variant="outline" size="sm">
+                          <Power className="h-4 w-4" aria-hidden="true" />
+                          <span>
+                            {student.status === "active"
+                              ? "নিষ্ক্রিয় করুন"
+                              : "সক্রিয় করুন"}
+                          </span>
+                        </Button>
+                      </form>
+
+                      <form action={softDeleteStudentAction}>
+                        <input
+                          type="hidden"
+                          name="studentId"
+                          value={student.id}
+                        />
+                        <Button
+                          type="submit"
+                          variant="ghost"
+                          size="sm"
+                          className="text-status-absent-fg hover:bg-status-absent-bg"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          <span>সরান</span>
+                        </Button>
+                      </form>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </AppShell>
+  );
+}
