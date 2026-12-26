@@ -1,10 +1,11 @@
 import {
   Users,
   UserCheck,
-  BookOpen,
+  ClipboardCheck,
   HeartHandshake,
   Settings,
   Layers,
+  Clock,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { ActionCard } from "@/components/design-system/action-card";
@@ -19,10 +20,14 @@ import {
 import { requireRole } from "@/lib/auth/guards";
 import { toBanglaDigits } from "@/lib/bangla";
 import { getAdminDashboardStats } from "@/services/admin";
+import { getTodayAttendanceOverview } from "@/services/attendance";
 
 export default async function AdminDashboardPage() {
   const { user, membership } = await requireRole(["admin"]);
-  const stats = await getAdminDashboardStats(membership.centerId);
+  const [stats, todayAttendance] = await Promise.all([
+    getAdminDashboardStats(membership.centerId),
+    getTodayAttendanceOverview(membership.centerId),
+  ]);
 
   return (
     <AppShell
@@ -44,8 +49,8 @@ export default async function AdminDashboardPage() {
               স্বাগতম, {user.fullName}
             </CardTitle>
             <CardDescription className="text-base text-foreground/80">
-              {membership.centerName} — এখান থেকে সহজেই শ্রেণি, ব্যাচ, শিক্ষক,
-              শিক্ষার্থী ও অভিভাবক পরিচালনা করুন।
+              {membership.centerName} — আজকের হাজিরা, শিক্ষার্থী ও কোচিং
+              ব্যবস্থাপনা এক নজরে।
             </CardDescription>
           </CardHeader>
         </Card>
@@ -65,22 +70,37 @@ export default async function AdminDashboardPage() {
             label="সক্রিয় শিক্ষক"
             value={toBanglaDigits(stats.activeTeachers)}
             icon={UserCheck}
+            tone="neutral"
+          />
+          <StatCard
+            label="আজকের উপস্থিত"
+            value={toBanglaDigits(todayAttendance.presentCount)}
+            helperText={`অনুপস্থিত ${toBanglaDigits(todayAttendance.absentCount)} জন`}
+            icon={ClipboardCheck}
             tone="present"
           />
           <StatCard
-            label="মোট ব্যাচ"
-            value={toBanglaDigits(stats.activeBatches)}
-            helperText={`${toBanglaDigits(stats.activeClasses)}টি শ্রেণি`}
-            icon={BookOpen}
-            tone="pending"
-          />
-          <StatCard
-            label="যুক্ত অভিভাবক"
-            value={toBanglaDigits(stats.totalGuardians)}
-            icon={HeartHandshake}
-            tone="neutral"
+            label="বাকি হাজিরা (ব্যাচ)"
+            value={toBanglaDigits(todayAttendance.pendingBatches)}
+            helperText={`জমা হয়েছে ${toBanglaDigits(todayAttendance.submittedBatches)}/${toBanglaDigits(todayAttendance.totalBatches)}`}
+            icon={Clock}
+            tone={todayAttendance.pendingBatches > 0 ? "pending" : "present"}
           />
         </section>
+
+        {/* Primary Action: Today's Attendance */}
+        <ActionCard
+          href="/admin/attendance"
+          title="আজকের হাজিরা দেখুন, নিন বা সংশোধন করুন"
+          description="সব ব্যাচের দৈনিক হাজিরা, সংশোধন এবং সম্পূর্ণ অডিট ইতিহাস দেখুন"
+          icon={ClipboardCheck}
+          badgeText={
+            todayAttendance.pendingBatches > 0
+              ? `${toBanglaDigits(todayAttendance.pendingBatches)}টি বাকি`
+              : "সম্পন্ন ✓"
+          }
+          accent="present"
+        />
 
         {/* Visual-First Management Shortcuts */}
         <section aria-label="প্রধান ব্যবস্থাপনা" className="space-y-3">

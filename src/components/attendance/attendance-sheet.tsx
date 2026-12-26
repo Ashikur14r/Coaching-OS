@@ -1,0 +1,295 @@
+"use client";
+
+import { useActionState, useMemo, useState } from "react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Lock,
+  Save,
+  Send,
+  XCircle,
+} from "lucide-react";
+import {
+  correctAttendanceAction,
+  submitAttendanceAction,
+  type AttendanceActionState,
+} from "@/actions/attendance";
+import { StatusBadge } from "@/components/design-system/status-badge";
+import { SubmitButton } from "@/components/design-system/submit-button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  summarizeAttendance,
+  type AttendanceStatus,
+} from "@/lib/attendance/rules";
+import { toBanglaDigits } from "@/lib/bangla";
+import { cn } from "@/lib/utils";
+import type { AttendanceSheetStudent } from "@/services/attendance";
+
+const INITIAL: AttendanceActionState = {};
+
+interface AttendanceSheetProps {
+  batchId: string;
+  sessionDate: string;
+  sessionNumber: number;
+  students: AttendanceSheetStudent[];
+  existingSession: {
+    id: string;
+    submittedByName: string;
+    submittedAtIso: string;
+    updatedByName: string;
+    canEdit: boolean;
+  } | null;
+}
+
+/**
+ * Ultra-simple 1-tap Bangla Attendance Sheet:
+ * - All students default to Present ("উপস্থিত") on new sessions.
+ * - Single tap on any student toggles Present (✓ green) <-> Absent (✗ red).
+ * - Shows unmistakable lock state when Teacher edit deadline has passed.
+ */
+export function AttendanceSheet({
+  batchId,
+  sessionDate,
+  sessionNumber,
+  students,
+  existingSession,
+}: AttendanceSheetProps) {
+  const [statusMap, setStatusMap] = useState<Record<string, AttendanceStatus>>(
+    () => {
+      const initial: Record<string, AttendanceStatus> = {};
+      for (const st of students) {
+        initial[st.studentId] = st.status;
+      }
+      return initial;
+    },
+  );
+
+  const isCorrection = existingSession !== null;
+  const isLocked = existingSession !== null && !existingSession.canEdit;
+
+  const [state, formAction, isPending] = useActionState(
+    isCorrection ? correctAttendanceAction : submitAttendanceAction,
+    INITIAL,
+  );
+
+  const entries = useMemo(
+    () =>
+      students.map((st) => ({
+        studentId: st.studentId,
+        status: statusMap[st.studentId] ?? "present",
+      })),
+    [students, statusMap],
+  );
+
+  const summary = useMemo(() => summarizeAttendance(entries), [entries]);
+
+  function toggleStudent(studentId: string) {
+    if (isLocked) return;
+    setStatusMap((prev) => ({
+      ...prev,
+      [studentId]: prev[studentId] === "absent" ? "present" : "absent",
+    }));
+  }
+
+  return (
+    <form action={formAction} className="space-y-4">
+      <input type="hidden" name="batchId" value={batchId} />
+      <input type="hidden" name="sessionDate" value={sessionDate} />
+      <input type="hidden" name="sessionNumber" value={String(sessionNumber)} />
+      {existingSession ? (
+        <input type="hidden" name="sessionId" value={existingSession.id} />
+      ) : null}
+      <input type="hidden" name="entries" value={JSON.stringify(entries)} />
+
+      {/* Live Summary Bar */}
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+        <Card className="p-3 text-center">
+          <p className="text-xs font-semibold text-muted-foreground">মোট</p>
+          <p className="text-xl sm:text-2xl font-extrabold text-foreground">
+            {toBanglaDigits(summary.total)}
+          </p>
+        </Card>
+        <Card className="border-status-present-border bg-status-present-bg/40 p-3 text-center">
+          <p className="text-xs font-semibold text-status-present-fg">
+            উপস্থিত ✓
+          </p>
+          <p className="text-xl sm:text-2xl font-extrabold text-status-present-fg">
+            {toBanglaDigits(summary.present)}
+          </p>
+        </Card>
+        <Card className="border-status-absent-border bg-status-absent-bg/40 p-3 text-center">
+          <p className="text-xs font-semibold text-status-absent-fg">
+            অনুপস্থিত ✗
+          </p>
+          <p className="text-xl sm:text-2xl font-extrabold text-status-absent-fg">
+            {toBanglaDigits(summary.absent)}
+          </p>
+        </Card>
+      </div>
+
+      {/* Session Audit / Lock Banner */}
+      {existingSession ? (
+        <div
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-sm",
+            isLocked
+              ? "border-status-locked-border bg-status-locked-bg text-status-locked-fg"
+              : "border-status-present-border bg-status-present-bg/40 text-foreground",
+          )}
+        >
+          <div className="space-y-0.5">
+            <p className="font-bold">
+              জমা দিয়েছেন: {existingSession.submittedByName}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              সর্বশেষ আপডেট: {existingSession.updatedByName} •{" "}
+              {new Intl.DateTimeFormat("bn-BD", {
+                dateStyle: "medium",
+                timeStyle: "short",
+                timeZone: "Asia/Dhaka",
+              }).format(new Date(existingSession.submittedAtIso))}
+            </p>
+          </div>
+          {isLocked ? (
+            <StatusBadge
+              status="locked"
+              labelOverride="লক করা (শুধু পরিচালক)"
+            />
+          ) : (
+            <StatusBadge status="present" labelOverride="জমা দেওয়া আছে" />
+          )}
+        </div>
+      ) : (
+        <p className="rounded-xl bg-accent/50 px-4 py-2.5 text-sm font-semibold text-accent-foreground">
+          সব শিক্ষার্থী স্বাভাবিকভাবে <strong>উপস্থিত ✓</strong> হিসেবে চিহ্নিত
+          আছে। কেউ অনুপস্থিত থাকলে তার নামের ওপর ট্যাপ করুন।
+        </p>
+      )}
+
+      {/* Action Feedback */}
+      {state.error ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-xl border border-status-absent-border bg-status-absent-bg px-4 py-3 text-sm font-semibold text-status-absent-fg"
+        >
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+          <span>{state.error}</span>
+        </div>
+      ) : null}
+
+      {state.success ? (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-xl border border-status-present-border bg-status-present-bg px-4 py-3 text-sm font-semibold text-status-present-fg"
+        >
+          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+          <span>{state.success}</span>
+        </div>
+      ) : null}
+
+      {/* 1-Tap Student List */}
+      <div className="space-y-2.5">
+        {students.map((student) => {
+          const status = statusMap[student.studentId] ?? "present";
+          const isPresent = status === "present";
+
+          return (
+            <button
+              key={student.studentId}
+              type="button"
+              disabled={isLocked}
+              onClick={() => toggleStudent(student.studentId)}
+              aria-pressed={!isPresent}
+              className={cn(
+                "flex min-h-16 w-full items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                isPresent
+                  ? "border-status-present-border bg-card hover:bg-status-present-bg/20"
+                  : "border-status-absent-border bg-status-absent-bg/40 hover:bg-status-absent-bg/60",
+                isLocked ? "cursor-not-allowed opacity-85" : "active:scale-[0.99]",
+              )}
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-10 min-w-10 shrink-0 items-center justify-center rounded-xl bg-secondary px-2 text-sm font-extrabold text-foreground">
+                  {toBanglaDigits(student.rollNumber)}
+                </span>
+                <span className="truncate text-base font-bold text-foreground">
+                  {student.fullName}
+                </span>
+              </div>
+
+              <span
+                className={cn(
+                  "inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm font-bold",
+                  isPresent
+                    ? "border-status-present-border bg-status-present-bg text-status-present-fg"
+                    : "border-status-absent-border bg-status-absent-bg text-status-absent-fg",
+                )}
+              >
+                {isPresent ? (
+                  <>
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    <span>উপস্থিত</span>
+                  </>
+                ) : (
+                  <>
+                    <XCircle className="h-4 w-4" aria-hidden="true" />
+                    <span>অনুপস্থিত</span>
+                  </>
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Optional Correction Reason */}
+      {isCorrection && !isLocked ? (
+        <Card>
+          <CardContent className="pt-4 space-y-1.5">
+            <Label htmlFor="correction-reason">সংশোধনের কারণ (ঐচ্ছিক)</Label>
+            <Input
+              id="correction-reason"
+              name="reason"
+              placeholder="যেমন: শিক্ষার্থী পরে ক্লাসে এসেছে"
+            />
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {/* Submit / Locked Footer */}
+      {isLocked ? (
+        <div className="flex items-center justify-center gap-2 rounded-2xl border border-status-locked-border bg-status-locked-bg px-4 py-4 text-sm font-bold text-status-locked-fg">
+          <Lock className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span>
+            ক্লাস শেষ হয়ে যাওয়ায় হাজিরা লক করা আছে। সংশোধনের জন্য পরিচালকের সাথে
+            যোগাযোগ করুন।
+          </span>
+        </div>
+      ) : (
+        <SubmitButton
+          isPending={isPending}
+          pendingLabel={isCorrection ? "সংশোধন সংরক্ষণ হচ্ছে..." : "হাজিরা জমা হচ্ছে..."}
+          size="lg"
+          className="w-full"
+        >
+          {isCorrection ? (
+            <>
+              <Save className="h-5 w-5" aria-hidden="true" />
+              <span>সংশোধন সংরক্ষণ করুন</span>
+            </>
+          ) : (
+            <>
+              <Send className="h-5 w-5" aria-hidden="true" />
+              <span>
+                হাজিরা জমা দিন ({toBanglaDigits(summary.present)} উপস্থিত,{" "}
+                {toBanglaDigits(summary.absent)} অনুপস্থিত)
+              </span>
+            </>
+          )}
+        </SubmitButton>
+      )}
+    </form>
+  );
+}
