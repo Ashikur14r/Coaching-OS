@@ -72,18 +72,13 @@ export default async function TeacherDashboardPage() {
           )}
         </section>
 
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2 text-primary">
-              <Award className="h-5 w-5" aria-hidden="true" />
-              <CardTitle className="text-base">পরীক্ষার নম্বর ও মন্তব্য</CardTitle>
-            </div>
-            <CardDescription>
-              ধাপ ৫-এ পরীক্ষার নম্বর ও শিক্ষার্থীর অগ্রগতির মন্তব্য যুক্ত করার
-              সুবিধা চালু হবে।
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <ActionCard
+          href="/teacher/exams"
+          title="পরীক্ষা, নম্বর ও শিক্ষার্থীর মন্তব্য"
+          description="পরীক্ষা তৈরি করুন, বিষয়ভিত্তিক নম্বর দিন এবং অভিভাবকদের জন্য মন্তব্য লিখুন"
+          icon={Award}
+          accent="primary"
+        />
       </div>
     </AppShell>
   );
