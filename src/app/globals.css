@@ -1,0 +1,133 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-status-present-bg: var(--status-present-bg);
+  --color-status-present-fg: var(--status-present-fg);
+  --color-status-present-border: var(--status-present-border);
+
+  --color-status-absent-bg: var(--status-absent-bg);
+  --color-status-absent-fg: var(--status-absent-fg);
+  --color-status-absent-border: var(--status-absent-border);
+
+  --color-status-pending-bg: var(--status-pending-bg);
+  --color-status-pending-fg: var(--status-pending-fg);
+  --color-status-pending-border: var(--status-pending-border);
+
+  --color-status-locked-bg: var(--status-locked-bg);
+  --color-status-locked-fg: var(--status-locked-fg);
+  --color-status-locked-border: var(--status-locked-border);
+
+  --font-sans: var(--font-noto-sans-bengali), "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.875rem;
+
+  --background: #f8fafc;
+  --foreground: #0f172a;
+
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  /* Deep Teal/Emerald — trustworthy, calm, high-contrast on budget Android screens */
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+
+  --secondary: #f1f5f9;
+  --secondary-foreground: #1e293b;
+
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+
+  --accent: #ccfbf1;
+  --accent-foreground: #115e59;
+
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #0f766e;
+
+  /* Semantic Status Tokens (always paired with icon + short Bangla label) */
+  --status-present-bg: #dcfce7;
+  --status-present-fg: #15803d;
+  --status-present-border: #86efac;
+
+  --status-absent-bg: #fee2e2;
+  --status-absent-fg: #b91c1c;
+  --status-absent-border: #fca5a5;
+
+  --status-pending-bg: #fef3c7;
+  --status-pending-fg: #b45309;
+  --status-pending-border: #fcd34d;
+
+  --status-locked-bg: #f1f5f9;
+  --status-locked-fg: #475569;
+  --status-locked-border: #cbd5e1;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-size: 16px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    line-height: 1.65;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+/* Print-friendly styles for Monthly Progress Reports */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-break-inside-avoid {
+    break-inside: avoid;
+  }
+}
