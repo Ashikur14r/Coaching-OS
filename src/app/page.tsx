@@ -1,14 +1,15 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
-  ShieldCheck,
+  Building2,
   ClipboardCheck,
-  Users,
   GraduationCap,
+  LogIn,
   Award,
-  Database,
+  ShieldCheck,
 } from "lucide-react";
-import { AppShell } from "@/components/layout/app-shell";
-import { StatCard } from "@/components/design-system/stat-card";
 import { StatusBadge } from "@/components/design-system/status-badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -16,66 +17,86 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { getRoleHomePath } from "@/lib/auth/guards";
+import { getCurrentSession } from "@/lib/auth/session";
 import { ROLE_DESCRIPTIONS_BN, ROLE_LABELS_BN } from "@/types/roles";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const session = await getCurrentSession();
+  if (session?.activeMembership) {
+    redirect(getRoleHomePath(session.activeMembership.role));
+  }
+
   return (
-    <AppShell role="admin" centerName="কোচিংওএস">
-      <div className="space-y-6">
-        {/* Hero / Welcome Banner */}
-        <Card className="border-primary/20 bg-gradient-to-br from-card to-accent/30">
-          <CardHeader>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <StatusBadge status="active" labelOverride="ফাউন্ডেশন প্রস্তুত" />
-              <span className="text-xs font-semibold text-muted-foreground">
-                ধাপ ১ • প্রজেক্ট ফাউন্ডেশন
-              </span>
+    <div className="min-h-dvh bg-background text-foreground">
+      {/* Simple Top Bar */}
+      <header className="border-b border-border bg-card">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
+              <GraduationCap className="h-6 w-6" aria-hidden="true" />
             </div>
-            <CardTitle className="pt-2 text-2xl sm:text-3xl font-extrabold text-foreground">
-              কোচিংওএস-এ স্বাগতম
+            <span className="text-lg font-extrabold tracking-tight">
+              কোচিংওএস
+            </span>
+          </div>
+
+          <Button asChild size="sm">
+            <Link href="/login">
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              <span>লগইন</span>
+            </Link>
+          </Button>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6 sm:py-12">
+        {/* Hero Card */}
+        <Card className="border-primary/20 bg-gradient-to-br from-card to-accent/30">
+          <CardHeader className="space-y-3">
+            <StatusBadge
+              status="active"
+              labelOverride="ছোট কোচিং সেন্টারের জন্য সহজ বাংলা অ্যাপ"
+            />
+            <CardTitle className="text-2xl sm:text-4xl font-extrabold leading-tight">
+              হাজিরা, পরীক্ষার ফল ও অভিভাবক যোগাযোগ — সব এক জায়গায়
             </CardTitle>
-            <CardDescription className="text-base text-foreground/80">
-              ছোট কোচিং সেন্টারের হাজিরা, পরীক্ষার ফল এবং অভিভাবক যোগাযোগের সহজ
-              বাংলা ডিজিটাল ব্যবস্থা।
+            <CardDescription className="max-w-2xl text-base text-foreground/80">
+              খাতা-কলমের ঝামেলা ছাড়াই শিক্ষার্থীর প্রতিদিনের হাজিরা, পরীক্ষার
+              নম্বর এবং মাসিক অগ্রগতি সরাসরি অভিভাবকের মোবাইলে পৌঁছে দিন।
             </CardDescription>
           </CardHeader>
+          <CardContent className="flex flex-col gap-3 sm:flex-row">
+            <Button asChild size="lg" className="w-full sm:w-auto">
+              <Link href="/login">
+                <LogIn className="h-5 w-5" aria-hidden="true" />
+                <span>লগইন করুন</span>
+              </Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="w-full sm:w-auto"
+            >
+              <Link href="/signup">
+                <Building2 className="h-5 w-5" aria-hidden="true" />
+                <span>নতুন কোচিং সেন্টার খুলুন</span>
+              </Link>
+            </Button>
+          </CardContent>
         </Card>
 
-        {/* Quick Architecture Overview Cards */}
-        <section aria-label="মূল কাঠামো" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <StatCard
-            label="ব্যবহারকারীর ভূমিকা"
-            value="৩টি"
-            helperText="পরিচালক, শিক্ষক ও অভিভাবক"
-            icon={Users}
-            tone="primary"
-          />
-          <StatCard
-            label="ডাটাবেজ কাঠামো"
-            value="১৮টি টেবিল"
-            helperText="মাল্টি-টেন্যান্ট PostgreSQL + Drizzle"
-            icon={Database}
-            tone="present"
-          />
-          <StatCard
-            label="নিরাপত্তা ও অডিট"
-            value="সক্রিয়"
-            helperText="সফট ডিলিট, RLS ও হাজিরা ইতিহাস"
-            icon={ShieldCheck}
-            tone="pending"
-          />
-        </section>
-
-        {/* Role Experiences Preview */}
-        <section aria-label="ভূমিকা পরিচিতি" className="space-y-3">
+        {/* Three Roles */}
+        <section aria-label="ব্যবহারকারীর ভূমিকা" className="space-y-3">
           <h2 className="text-lg font-bold text-foreground">
-            তিনটি আলাদা ব্যবহারকারীর অভিজ্ঞতা
+            সবার জন্য আলাদা ও সহজ প্যানেল
           </h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <Card>
-              <CardHeader className="pb-3">
+              <CardHeader>
                 <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-primary">
-                  <GraduationCap className="h-6 w-6" aria-hidden="true" />
+                  <ShieldCheck className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <CardTitle>{ROLE_LABELS_BN.admin}</CardTitle>
                 <CardDescription>{ROLE_DESCRIPTIONS_BN.admin}</CardDescription>
@@ -83,7 +104,7 @@ export default function HomePage() {
             </Card>
 
             <Card>
-              <CardHeader className="pb-3">
+              <CardHeader>
                 <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-status-present-bg text-status-present-fg">
                   <ClipboardCheck className="h-6 w-6" aria-hidden="true" />
                 </div>
@@ -95,7 +116,7 @@ export default function HomePage() {
             </Card>
 
             <Card>
-              <CardHeader className="pb-3">
+              <CardHeader>
                 <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-status-pending-bg text-status-pending-fg">
                   <Award className="h-6 w-6" aria-hidden="true" />
                 </div>
@@ -107,26 +128,7 @@ export default function HomePage() {
             </Card>
           </div>
         </section>
-
-        {/* Visual Status System Preview */}
-        <Card>
-          <CardHeader>
-            <CardTitle>সহজ ভিজ্যুয়াল স্ট্যাটাস নির্দেশক</CardTitle>
-            <CardDescription>
-              শুধু রঙ নয়—প্রতিটি অবস্থার সাথে স্পষ্ট আইকন ও ছোট বাংলা লেখা থাকে,
-              যাতে সবাই সহজেই বুঝতে পারেন।
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-2.5">
-            <StatusBadge status="present" />
-            <StatusBadge status="absent" />
-            <StatusBadge status="pending" />
-            <StatusBadge status="locked" />
-            <StatusBadge status="published" />
-            <StatusBadge status="draft" />
-          </CardContent>
-        </Card>
-      </div>
-    </AppShell>
+      </main>
+    </div>
   );
 }

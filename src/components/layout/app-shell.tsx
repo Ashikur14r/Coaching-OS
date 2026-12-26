@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { GraduationCap } from "lucide-react";
+import { LogoutButton } from "@/components/auth/logout-button";
 import { ROLE_NAV_ITEMS } from "@/components/layout/nav-config";
 import { ROLE_LABELS_BN, type UserRole } from "@/types/roles";
 import { cn } from "@/lib/utils";
@@ -12,6 +13,7 @@ interface AppShellProps {
   role?: UserRole;
   centerName?: string;
   userName?: string;
+  showLogout?: boolean;
 }
 
 /**
@@ -25,9 +27,11 @@ export function AppShell({
   role = "admin",
   centerName = "কোচিংওএস",
   userName,
+  showLogout = false,
 }: AppShellProps) {
   const pathname = usePathname();
   const navItems = ROLE_NAV_ITEMS[role];
+  const roleRoot = `/${role}`;
 
   return (
     <div className="min-h-dvh bg-background text-foreground flex flex-col">
@@ -35,7 +39,7 @@ export function AppShell({
       <header className="no-print sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/85">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link
-            href="/"
+            href={roleRoot}
             className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
@@ -51,7 +55,7 @@ export function AppShell({
             </div>
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             {userName ? (
               <span className="hidden sm:inline-block text-sm font-semibold text-foreground">
                 {userName}
@@ -60,6 +64,7 @@ export function AppShell({
             <span className="inline-flex items-center rounded-full bg-accent px-3 py-1 text-xs sm:text-sm font-bold text-accent-foreground">
               {ROLE_LABELS_BN[role]}
             </span>
+            {showLogout ? <LogoutButton /> : null}
           </div>
         </div>
       </header>
@@ -75,8 +80,8 @@ export function AppShell({
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive =
-                item.href === "/"
-                  ? pathname === "/"
+                item.href === roleRoot
+                  ? pathname === roleRoot
                   : pathname.startsWith(item.href);
 
               return (
@@ -119,8 +124,8 @@ export function AppShell({
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive =
-              item.href === "/"
-                ? pathname === "/"
+              item.href === roleRoot
+                ? pathname === roleRoot
                 : pathname.startsWith(item.href);
 
             return (
