@@ -1,0 +1,35 @@
+name: Daily PostgreSQL Backup
+
+on:
+  schedule:
+    # Runs daily at 02:00 AM Bangladesh Time (20:00 UTC)
+    - cron: "0 20 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Run pg_dump backup
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "DATABASE_URL secret is not configured in GitHub repository settings."
+            exit 1
+          fi
+          TIMESTAMP=$(date -u +"%Y-%m-%d_%H-%M-%S_UTC")
+          pg_dump "$DATABASE_URL" --no-owner --no-acl | gzip > "coachingos-backup-${TIMESTAMP}.sql.gz"
+          ls -lh coachingos-backup-*.sql.gz
+
+      - name: Upload compressed backup artifact (30-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: coachingos-pg-backup-${{ github.run_id }}
+          path: coachingos-backup-*.sql.gz
+          retention-days: 30
