@@ -8,6 +8,13 @@
       "when": 1798306888094,
       "tag": "0000_curious_leader",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798307500000,
+      "tag": "0001_initial_rls_policies",
+      "breakpoints": false
     }
   ]
 }
