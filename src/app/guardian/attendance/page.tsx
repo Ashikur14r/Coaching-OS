@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { summarizeAttendance } from "@/lib/attendance/rules";
 import { requireRole } from "@/lib/auth/guards";
-import { toBanglaDigits } from "@/lib/bangla";
+import { formatBanglaIsoDate, toBanglaDigits } from "@/lib/bangla";
 import {
   describeAttendanceInBangla,
   resolveMonthRange,
@@ -74,6 +74,7 @@ export default async function GuardianAttendancePage({
       centerName={membership.centerName}
       userName={user.fullName}
       showLogout
+      navQuerySuffix={`?student=${child.studentId}`}
     >
       <div className="space-y-6">
         <ChildSwitcher
@@ -131,7 +132,9 @@ export default async function GuardianAttendancePage({
                 className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3.5"
               >
                 <div>
-                  <p className="font-bold text-foreground">{rec.sessionDate}</p>
+                  <p className="font-bold text-foreground">
+                    {formatBanglaIsoDate(rec.sessionDate)}
+                  </p>
                   <p className="text-xs text-muted-foreground">
                     {rec.batchName}
                     {rec.sessionNumber > 1

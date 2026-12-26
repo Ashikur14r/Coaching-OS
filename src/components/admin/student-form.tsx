@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   CheckCircle2,
@@ -28,17 +29,27 @@ export function CreateStudentForm({
 }: StudentFormProps) {
   const [selectedClassId, setSelectedClassId] = useState<string>("");
   const [showOptional, setShowOptional] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const router = useRouter();
   const [state, action, isPending] = useActionState(
     createStudentAction,
     INITIAL,
   );
+
+  useEffect(() => {
+    if (state.success) {
+      formRef.current?.reset();
+      setSelectedClassId("");
+      router.refresh();
+    }
+  }, [state.success, router]);
 
   const filteredBatches = selectedClassId
     ? batches.filter((b) => b.classId === selectedClassId)
     : [];
 
   return (
-    <form action={action} className="space-y-4">
+    <form ref={formRef} action={action} className="space-y-4">
       {state.error ? (
         <div
           role="alert"

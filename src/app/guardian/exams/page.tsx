@@ -11,7 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/guards";
-import { toBanglaDigits } from "@/lib/bangla";
+import { formatBanglaIsoDate, toBanglaDigits } from "@/lib/bangla";
 import { evaluateMarkOutcome, formatCleanMarks } from "@/lib/exams/scoring";
 import { describeExamPerformanceInBangla } from "@/lib/guardian/progress";
 import {
@@ -65,6 +65,7 @@ export default async function GuardianExamsPage({
       centerName={membership.centerName}
       userName={user.fullName}
       showLogout
+      navQuerySuffix={`?student=${child.studentId}`}
     >
       <div className="space-y-6">
         <ChildSwitcher
@@ -98,7 +99,7 @@ export default async function GuardianExamsPage({
                     <div>
                       <CardTitle>{exam.title}</CardTitle>
                       <CardDescription className="mt-1">
-                        তারিখ: {exam.examDate}
+                        তারিখ: {formatBanglaIsoDate(exam.examDate)}
                       </CardDescription>
                     </div>
                     <StatusBadge status="published" />

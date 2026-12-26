@@ -85,7 +85,7 @@ export function CreateTeacherForm() {
               id="teacher-password"
               name="initialPassword"
               type="text"
-              placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন"
+              placeholder="কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন"
               required
             />
             {state.fieldErrors?.initialPassword ? (

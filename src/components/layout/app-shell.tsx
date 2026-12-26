@@ -14,11 +14,13 @@ interface AppShellProps {
   centerName?: string;
   userName?: string;
   showLogout?: boolean;
+  /** Optional query string (e.g. `?student=<id>`) preserved across all nav links */
+  navQuerySuffix?: string;
 }
 
 /**
  * Mobile-first application shell for CoachingOS.
- * - Mobile: clean top bar + large bottom navigation bar (icon + short Bangla label).
+ * - Mobile: clean top bar + large bottom navigation bar (max 5 items, icon + short Bangla label).
  * - Desktop: clean top bar + fixed left sidebar navigation.
  * - Print: navigation chrome hides automatically via `.no-print`.
  */
@@ -28,9 +30,11 @@ export function AppShell({
   centerName = "কোচিংওএস",
   userName,
   showLogout = false,
+  navQuerySuffix = "",
 }: AppShellProps) {
   const pathname = usePathname();
   const navItems = ROLE_NAV_ITEMS[role];
+  const mobileNavItems = navItems.filter((item) => item.mobileVisible !== false);
   const roleRoot = `/${role}`;
 
   return (
@@ -39,7 +43,7 @@ export function AppShell({
       <header className="no-print sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/85">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link
-            href={roleRoot}
+            href={`${roleRoot}${navQuerySuffix}`}
             className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
@@ -87,7 +91,7 @@ export function AppShell({
               return (
                 <Link
                   key={item.href}
-                  href={item.href}
+                  href={`${item.href}${navQuerySuffix}`}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
                     "flex min-h-12 items-center gap-3 rounded-xl px-4 py-2.5 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -118,10 +122,10 @@ export function AppShell({
         <ul
           className="grid h-16 items-stretch"
           style={{
-            gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))`,
+            gridTemplateColumns: `repeat(${mobileNavItems.length}, minmax(0, 1fr))`,
           }}
         >
-          {navItems.map((item) => {
+          {mobileNavItems.map((item) => {
             const Icon = item.icon;
             const isActive =
               item.href === roleRoot
@@ -131,7 +135,7 @@ export function AppShell({
             return (
               <li key={item.href} className="flex">
                 <Link
-                  href={item.href}
+                  href={`${item.href}${navQuerySuffix}`}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
                     "flex flex-1 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold transition-colors",

@@ -100,6 +100,7 @@ export default async function GuardianDashboardPage({
       centerName={membership.centerName}
       userName={user.fullName}
       showLogout
+      navQuerySuffix={studentQuery}
     >
       <div className="space-y-6">
         <ChildSwitcher

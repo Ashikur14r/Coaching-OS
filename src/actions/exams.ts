@@ -4,6 +4,7 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getDb, schema } from "@/db";
 import { requireRole } from "@/lib/auth/guards";
+import { toBanglaDigits } from "@/lib/bangla";
 import { parseAndValidateMark } from "@/lib/exams/scoring";
 import {
   addExamSubjectSchema,
@@ -381,7 +382,9 @@ export async function saveExamMarksAction(
   });
 
   revalidateExamPaths();
-  return { success: `নম্বর সংরক্ষণ হয়েছে (${validatedRows.length} জন) ✓` };
+  return {
+    success: `নম্বর সংরক্ষণ হয়েছে (${toBanglaDigits(validatedRows.length)} জন) ✓`,
+  };
 }
 
 /* ============================================================================
@@ -410,6 +413,25 @@ export async function toggleExamPublishAction(
   if (!exam) return;
 
   const db = getDb();
+
+  // Prevent accidentally publishing an exam that has zero subjects
+  if (nextStatus === "published") {
+    const existingSubjects = await db
+      .select({ id: schema.examSubjects.id })
+      .from(schema.examSubjects)
+      .where(
+        and(
+          eq(schema.examSubjects.examinationId, exam.id),
+          eq(schema.examSubjects.centerId, membership.centerId),
+        ),
+      )
+      .limit(1);
+
+    if (existingSubjects.length === 0) {
+      return;
+    }
+  }
+
   const serverNow = new Date();
 
   await db

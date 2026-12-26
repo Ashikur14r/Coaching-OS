@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/guards";
 import { getDhakaTodayIso } from "@/lib/attendance/rules";
-import { toBanglaDigits } from "@/lib/bangla";
+import { formatBanglaIsoDate, toBanglaDigits } from "@/lib/bangla";
 import {
   getAccessibleBatchesForAttendance,
   getAttendanceSessionSheet,
@@ -114,6 +114,8 @@ export default async function AdminAttendancePage({
                         submittedAtIso:
                           sheet.existingSession.submittedAt.toISOString(),
                         updatedByName: sheet.existingSession.updatedByName,
+                        editDeadlineIso:
+                          sheet.existingSession.editDeadlineAt.toISOString(),
                         canEdit: sheet.existingSession.canEdit,
                       }
                     : null
@@ -153,7 +155,8 @@ export default async function AdminAttendancePage({
                         — {item.batchName}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {item.changedByName} • {item.sessionDate} •{" "}
+                        {item.changedByName} •{" "}
+                        {formatBanglaIsoDate(item.sessionDate)} •{" "}
                         {new Intl.DateTimeFormat("bn-BD", {
                           timeStyle: "short",
                           dateStyle: "short",

@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Users, Power, Trash2, HeartHandshake } from "lucide-react";
+import { Users, Power, Trash2, HeartHandshake, Search } from "lucide-react";
 import {
   softDeleteStudentAction,
   toggleStudentStatusAction,
 } from "@/actions/admin";
+import { StudentEditPanel } from "@/components/admin/student-edit-panel";
 import { CreateStudentForm } from "@/components/admin/student-form";
 import { EmptyState } from "@/components/design-system/empty-state";
 import { StatusBadge } from "@/components/design-system/status-badge";
@@ -16,8 +17,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { getDhakaTodayIso } from "@/lib/attendance/rules";
 import { requireRole } from "@/lib/auth/guards";
-import { toBanglaDigits } from "@/lib/bangla";
+import { toBanglaDigits, toEnglishDigits } from "@/lib/bangla";
 import { formatLocalBangladeshPhone } from "@/lib/phone";
 import {
   listClassesAndBatches,
@@ -26,7 +29,7 @@ import {
 import { cn } from "@/lib/utils";
 
 interface StudentsPageProps {
-  searchParams: Promise<{ batch?: string }>;
+  searchParams: Promise<{ batch?: string; q?: string }>;
 }
 
 export default async function AdminStudentsPage({
@@ -35,13 +38,23 @@ export default async function AdminStudentsPage({
   const { user, membership } = await requireRole(["admin"]);
   const params = await searchParams;
   const activeBatchFilter = params.batch ?? undefined;
+  const rawQuery = (params.q ?? "").trim();
 
-  const [{ classes, batches }, students] = await Promise.all([
+  const [{ classes, batches }, allStudents] = await Promise.all([
     listClassesAndBatches(membership.centerId),
     listStudentsWithGuardians(membership.centerId, activeBatchFilter),
   ]);
 
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const normalizedQuery = toEnglishDigits(rawQuery).toLowerCase();
+  const students = normalizedQuery
+    ? allStudents.filter(
+        (s) =>
+          s.fullName.toLowerCase().includes(normalizedQuery) ||
+          s.rollNumber.toLowerCase().includes(normalizedQuery),
+      )
+    : allStudents;
+
+  const todayIso = getDhakaTodayIso();
 
   return (
     <AppShell
@@ -57,7 +70,8 @@ export default async function AdminStudentsPage({
               শিক্ষার্থী নিবন্ধন ও তালিকা
             </h1>
             <p className="text-sm text-muted-foreground">
-              নতুন শিক্ষার্থী ভর্তি করুন এবং ব্যাচ অনুযায়ী তালিকা দেখুন।
+              নতুন শিক্ষার্থী ভর্তি করুন, নাম বা রোল দিয়ে খুঁজুন এবং তথ্য
+              হালনাগাদ করুন।
             </p>
           </div>
           <Button asChild variant="outline" size="sm">
@@ -87,36 +101,86 @@ export default async function AdminStudentsPage({
           </CardContent>
         </Card>
 
-        {/* Batch Filter Chips */}
-        {batches.length > 0 ? (
-          <div className="flex flex-wrap gap-2" role="navigation" aria-label="ব্যাচ ফিল্টার">
-            <Link
-              href="/admin/students"
-              className={cn(
-                "rounded-full border px-4 py-2 text-sm font-bold transition-colors",
-                !activeBatchFilter
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card text-foreground hover:bg-secondary",
-              )}
+        {/* Search & Batch Filter */}
+        <div className="space-y-3">
+          <form
+            method="GET"
+            action="/admin/students"
+            className="flex flex-wrap gap-2"
+          >
+            {activeBatchFilter ? (
+              <input type="hidden" name="batch" value={activeBatchFilter} />
+            ) : null}
+            <div className="relative flex-1 min-w-52">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                name="q"
+                defaultValue={rawQuery}
+                placeholder="নাম বা রোল নম্বর লিখে খুঁজুন..."
+                className="pl-10"
+              />
+            </div>
+            <Button type="submit" variant="secondary">
+              খুঁজুন
+            </Button>
+            {rawQuery ? (
+              <Button asChild variant="ghost">
+                <Link
+                  href={
+                    activeBatchFilter
+                      ? `/admin/students?batch=${activeBatchFilter}`
+                      : "/admin/students"
+                  }
+                >
+                  রিসেট
+                </Link>
+              </Button>
+            ) : null}
+          </form>
+
+          {batches.length > 0 ? (
+            <div
+              className="flex flex-wrap gap-2"
+              role="navigation"
+              aria-label="ব্যাচ ফিল্টার"
             >
-              সব ব্যাচ
-            </Link>
-            {batches.map((batch) => (
               <Link
-                key={batch.id}
-                href={`/admin/students?batch=${batch.id}`}
+                href={
+                  rawQuery
+                    ? `/admin/students?q=${encodeURIComponent(rawQuery)}`
+                    : "/admin/students"
+                }
                 className={cn(
                   "rounded-full border px-4 py-2 text-sm font-bold transition-colors",
-                  activeBatchFilter === batch.id
+                  !activeBatchFilter
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-card text-foreground hover:bg-secondary",
                 )}
               >
-                {batch.className} — {batch.name}
+                সব ব্যাচ
               </Link>
-            ))}
-          </div>
-        ) : null}
+              {batches.map((batch) => (
+                <Link
+                  key={batch.id}
+                  href={`/admin/students?batch=${batch.id}${
+                    rawQuery ? `&q=${encodeURIComponent(rawQuery)}` : ""
+                  }`}
+                  className={cn(
+                    "rounded-full border px-4 py-2 text-sm font-bold transition-colors",
+                    activeBatchFilter === batch.id
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card text-foreground hover:bg-secondary",
+                  )}
+                >
+                  {batch.className} — {batch.name}
+                </Link>
+              ))}
+            </div>
+          ) : null}
+        </div>
 
         {/* Student List */}
         <section aria-label="শিক্ষার্থীর তালিকা" className="space-y-3">
@@ -179,7 +243,16 @@ export default async function AdminStudentsPage({
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StudentEditPanel
+                        studentId={student.id}
+                        defaultFullName={student.fullName}
+                        defaultRollNumber={student.rollNumber}
+                        defaultBatchId={student.batchId}
+                        defaultSchoolName={student.schoolName ?? ""}
+                        batches={batches}
+                      />
+
                       <form action={toggleStudentStatusAction}>
                         <input
                           type="hidden"
@@ -203,7 +276,10 @@ export default async function AdminStudentsPage({
                         </Button>
                       </form>
 
-                      <form action={softDeleteStudentAction}>
+                      <form
+                        action={softDeleteStudentAction}
+                        className="ml-auto"
+                      >
                         <input
                           type="hidden"
                           name="studentId"

@@ -97,9 +97,11 @@ export default async function AdminDashboardPage() {
             description="সব ব্যাচের দৈনিক হাজিরা, সংশোধন ও অডিট ইতিহাস"
             icon={ClipboardCheck}
             badgeText={
-              todayAttendance.pendingBatches > 0
-                ? `${toBanglaDigits(todayAttendance.pendingBatches)}টি বাকি`
-                : "সম্পন্ন ✓"
+              todayAttendance.totalBatches === 0
+                ? "ব্যাচ নেই"
+                : todayAttendance.pendingBatches > 0
+                  ? `${toBanglaDigits(todayAttendance.pendingBatches)}টি বাকি`
+                  : "সম্পন্ন ✓"
             }
             accent="present"
           />

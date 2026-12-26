@@ -88,7 +88,10 @@ export function StatusBadge({
   const { label, variant, Icon } = STATUS_MAP[status];
 
   return (
-    <Badge variant={variant} className={cn("py-1.5 px-3 text-sm", className)}>
+    <Badge
+      variant={variant}
+      className={cn("w-fit self-start py-1.5 px-3 text-sm", className)}
+    >
       <Icon className="h-4 w-4 shrink-0" aria-hidden={true} />
       <span>{labelOverride ?? label}</span>
     </Badge>

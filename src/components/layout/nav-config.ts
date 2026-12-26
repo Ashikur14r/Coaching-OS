@@ -16,19 +16,22 @@ export interface NavItem {
   href: string;
   label: string;
   icon: LucideIcon;
+  mobileVisible?: boolean;
 }
 
 /**
- * Role-specific navigation items scoped to each role's route prefix.
- * Kept intentionally short (max 5 items) so mobile bottom navigation stays
- * large, readable, and easy to tap on budget smartphones.
+ * Role-specific navigation items:
+ * - Desktop sidebar shows all items cleanly.
+ * - Mobile bottom nav shows up to 5 items (`mobileVisible !== false`) so touch targets stay large.
  */
 export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
   admin: [
     { href: "/admin", label: "মূল পাতা", icon: Home },
+    { href: "/admin/attendance", label: "হাজিরা", icon: ClipboardCheck },
     { href: "/admin/students", label: "শিক্ষার্থী", icon: Users },
-    { href: "/admin/teachers", label: "শিক্ষক", icon: UserCheck },
-    { href: "/admin/guardians", label: "অভিভাবক", icon: HeartHandshake },
+    { href: "/admin/teachers", label: "শিক্ষক", icon: UserCheck, mobileVisible: false },
+    { href: "/admin/guardians", label: "অভিভাবক", icon: HeartHandshake, mobileVisible: false },
+    { href: "/admin/exams", label: "পরীক্ষার ফল", icon: Award },
     { href: "/admin/settings", label: "ব্যবস্থাপনা", icon: Settings },
   ],
   teacher: [

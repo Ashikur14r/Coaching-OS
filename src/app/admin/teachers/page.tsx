@@ -4,7 +4,9 @@ import {
   toggleTeacherStatusAction,
   unassignTeacherBatchAction,
 } from "@/actions/admin";
+import { ResetPasswordPanel } from "@/components/admin/reset-password-panel";
 import { CreateTeacherForm } from "@/components/admin/teacher-form";
+import { toBanglaDigits } from "@/lib/bangla";
 import { EmptyState } from "@/components/design-system/empty-state";
 import { StatusBadge } from "@/components/design-system/status-badge";
 import { AppShell } from "@/components/layout/app-shell";
@@ -62,7 +64,7 @@ export default async function AdminTeachersPage() {
         {/* Teacher List & Batch Assignments */}
         <section aria-label="শিক্ষকদের তালিকা" className="space-y-3">
           <h2 className="text-lg font-bold text-foreground">
-            নিবন্ধিত শিক্ষক ({teachers.length})
+            নিবন্ধিত শিক্ষক ({toBanglaDigits(teachers.length)} জন)
           </h2>
 
           {teachers.length === 0 ? (
@@ -191,6 +193,13 @@ export default async function AdminTeachersPage() {
                           </Button>
                         </form>
                       ) : null}
+
+                      <div className="border-t border-border pt-3">
+                        <ResetPasswordPanel
+                          profileId={teacher.profileId}
+                          role="teacher"
+                        />
+                      </div>
                     </CardContent>
                   </Card>
                 );

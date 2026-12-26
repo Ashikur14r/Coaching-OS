@@ -23,7 +23,7 @@ import {
   summarizeAttendance,
   type AttendanceStatus,
 } from "@/lib/attendance/rules";
-import { toBanglaDigits } from "@/lib/bangla";
+import { formatBanglaTime, toBanglaDigits } from "@/lib/bangla";
 import { cn } from "@/lib/utils";
 import type { AttendanceSheetStudent } from "@/services/attendance";
 
@@ -39,6 +39,7 @@ interface AttendanceSheetProps {
     submittedByName: string;
     submittedAtIso: string;
     updatedByName: string;
+    editDeadlineIso: string;
     canEdit: boolean;
   } | null;
 }
@@ -150,6 +151,9 @@ export function AttendanceSheet({
                 timeStyle: "short",
                 timeZone: "Asia/Dhaka",
               }).format(new Date(existingSession.submittedAtIso))}
+              {!isLocked
+                ? ` • শিক্ষকের সংশোধনের শেষ সময়: ${formatBanglaTime(new Date(existingSession.editDeadlineIso))}`
+                : ""}
             </p>
           </div>
           {isLocked ? (

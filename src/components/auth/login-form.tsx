@@ -142,6 +142,11 @@ export function LoginForm() {
         <span>লগইন করুন</span>
       </SubmitButton>
 
+      <p className="rounded-xl bg-secondary/60 px-3.5 py-2.5 text-center text-xs leading-relaxed text-muted-foreground">
+        পাসওয়ার্ড ভুলে গেলে আপনার কোচিং সেন্টারের পরিচালকের সাথে যোগাযোগ করুন —
+        তিনি সাথে সাথে নতুন পাসওয়ার্ড দিতে পারবেন।
+      </p>
+
       <div className="border-t border-border pt-4 text-center text-sm text-muted-foreground">
         আপনি কি কোচিং সেন্টারের পরিচালক?{" "}
         <Link
