@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 
 export interface ExamListItem {
@@ -11,6 +11,7 @@ export interface ExamListItem {
   batchId: string | null;
   batchName: string | null;
   publishedAt: Date | null;
+  subjectCount: number;
 }
 
 async function getTeacherAssignedBatchIds(
@@ -42,71 +43,111 @@ export async function listAccessibleExaminations(
 ): Promise<ExamListItem[]> {
   const db = getDb();
 
-  if (role === "teacher") {
-    const batchIds = await getTeacherAssignedBatchIds(centerId, profileId);
-    if (batchIds.length === 0) {
-      return [];
-    }
+  const baseRows =
+    role === "teacher"
+      ? await (async () => {
+          const batchIds = await getTeacherAssignedBatchIds(
+            centerId,
+            profileId,
+          );
+          if (batchIds.length === 0) {
+            return [];
+          }
 
-    return db
-      .select({
-        id: schema.examinations.id,
-        title: schema.examinations.title,
-        examDate: schema.examinations.examDate,
-        status: schema.examinations.status,
-        classId: schema.examinations.classId,
-        className: schema.classes.name,
-        batchId: schema.examinations.batchId,
-        batchName: schema.batches.name,
-        publishedAt: schema.examinations.publishedAt,
-      })
-      .from(schema.examinations)
-      .innerJoin(
-        schema.classes,
-        eq(schema.examinations.classId, schema.classes.id),
-      )
-      .leftJoin(
-        schema.batches,
-        eq(schema.examinations.batchId, schema.batches.id),
-      )
-      .where(
-        and(
-          eq(schema.examinations.centerId, centerId),
-          inArray(schema.examinations.batchId, batchIds),
-          isNull(schema.examinations.deletedAt),
-        ),
-      )
-      .orderBy(desc(schema.examinations.examDate), desc(schema.examinations.createdAt));
+          return db
+            .select({
+              id: schema.examinations.id,
+              title: schema.examinations.title,
+              examDate: schema.examinations.examDate,
+              status: schema.examinations.status,
+              classId: schema.examinations.classId,
+              className: schema.classes.name,
+              batchId: schema.examinations.batchId,
+              batchName: schema.batches.name,
+              publishedAt: schema.examinations.publishedAt,
+            })
+            .from(schema.examinations)
+            .innerJoin(
+              schema.classes,
+              eq(schema.examinations.classId, schema.classes.id),
+            )
+            .leftJoin(
+              schema.batches,
+              eq(schema.examinations.batchId, schema.batches.id),
+            )
+            .where(
+              and(
+                eq(schema.examinations.centerId, centerId),
+                inArray(schema.examinations.batchId, batchIds),
+                isNull(schema.examinations.deletedAt),
+              ),
+            )
+            .orderBy(
+              desc(schema.examinations.examDate),
+              desc(schema.examinations.createdAt),
+            );
+        })()
+      : await db
+          .select({
+            id: schema.examinations.id,
+            title: schema.examinations.title,
+            examDate: schema.examinations.examDate,
+            status: schema.examinations.status,
+            classId: schema.examinations.classId,
+            className: schema.classes.name,
+            batchId: schema.examinations.batchId,
+            batchName: schema.batches.name,
+            publishedAt: schema.examinations.publishedAt,
+          })
+          .from(schema.examinations)
+          .innerJoin(
+            schema.classes,
+            eq(schema.examinations.classId, schema.classes.id),
+          )
+          .leftJoin(
+            schema.batches,
+            eq(schema.examinations.batchId, schema.batches.id),
+          )
+          .where(
+            and(
+              eq(schema.examinations.centerId, centerId),
+              isNull(schema.examinations.deletedAt),
+            ),
+          )
+          .orderBy(
+            desc(schema.examinations.examDate),
+            desc(schema.examinations.createdAt),
+          );
+
+  if (baseRows.length === 0) {
+    return [];
   }
 
-  return db
+  const subjectCounts = await db
     .select({
-      id: schema.examinations.id,
-      title: schema.examinations.title,
-      examDate: schema.examinations.examDate,
-      status: schema.examinations.status,
-      classId: schema.examinations.classId,
-      className: schema.classes.name,
-      batchId: schema.examinations.batchId,
-      batchName: schema.batches.name,
-      publishedAt: schema.examinations.publishedAt,
+      examinationId: schema.examSubjects.examinationId,
+      value: count(),
     })
-    .from(schema.examinations)
-    .innerJoin(
-      schema.classes,
-      eq(schema.examinations.classId, schema.classes.id),
-    )
-    .leftJoin(
-      schema.batches,
-      eq(schema.examinations.batchId, schema.batches.id),
-    )
+    .from(schema.examSubjects)
     .where(
       and(
-        eq(schema.examinations.centerId, centerId),
-        isNull(schema.examinations.deletedAt),
+        eq(schema.examSubjects.centerId, centerId),
+        inArray(
+          schema.examSubjects.examinationId,
+          baseRows.map((r) => r.id),
+        ),
       ),
     )
-    .orderBy(desc(schema.examinations.examDate), desc(schema.examinations.createdAt));
+    .groupBy(schema.examSubjects.examinationId);
+
+  const countMap = new Map(
+    subjectCounts.map((c) => [c.examinationId, c.value]),
+  );
+
+  return baseRows.map((row) => ({
+    ...row,
+    subjectCount: countMap.get(row.id) ?? 0,
+  }));
 }
 
 /**

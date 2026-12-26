@@ -1,21 +1,26 @@
-import { GraduationCap, Users } from "lucide-react";
+import { GraduationCap, Users, Phone, MapPin } from "lucide-react";
 import { EmptyState } from "@/components/design-system/empty-state";
+import { StatusBadge } from "@/components/design-system/status-badge";
+import { BanglaMonthPicker } from "@/components/guardian/bangla-month-picker";
 import { ChildSwitcher } from "@/components/guardian/child-switcher";
 import { PrintReportButton } from "@/components/guardian/print-report-button";
 import { AppShell } from "@/components/layout/app-shell";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { summarizeAttendance } from "@/lib/attendance/rules";
 import { requireRole } from "@/lib/auth/guards";
-import { formatBanglaIsoDate, toBanglaDigits } from "@/lib/bangla";
-import { formatCleanMarks } from "@/lib/exams/scoring";
+import {
+  formatBanglaDate,
+  formatBanglaIsoDate,
+  toBanglaDigits,
+} from "@/lib/bangla";
+import { evaluateMarkOutcome, formatCleanMarks } from "@/lib/exams/scoring";
 import {
   describeAttendanceInBangla,
   describeExamPerformanceInBangla,
   resolveMonthRange,
 } from "@/lib/guardian/progress";
+import { formatLocalBangladeshPhone } from "@/lib/phone";
+import { getCenterProfile } from "@/services/admin";
 import {
   getChildAttendanceInRange,
   getChildPublishedExams,
@@ -30,7 +35,7 @@ interface GuardianReportProps {
 
 /**
  * Print-friendly Monthly Progress Report (`window.print()` / Save as PDF).
- * Controls hide automatically in print mode via `.no-print`.
+ * Includes center contact info, absent date list, pass marks/status, and dated exam comments.
  */
 export default async function GuardianMonthlyReportPage({
   searchParams,
@@ -38,10 +43,10 @@ export default async function GuardianMonthlyReportPage({
   const { user, membership } = await requireRole(["guardian"]);
   const params = await searchParams;
 
-  const linkedChildren = await listGuardianLinkedChildren(
-    membership.centerId,
-    user.profileId,
-  );
+  const [linkedChildren, centerProfile] = await Promise.all([
+    listGuardianLinkedChildren(membership.centerId, user.profileId),
+    getCenterProfile(membership.centerId),
+  ]);
   const child = selectAuthorizedChild(linkedChildren, params.student);
   const month = resolveMonthRange(params.month);
 
@@ -77,6 +82,9 @@ export default async function GuardianMonthlyReportPage({
   ]);
 
   const attSummary = summarizeAttendance(attendance);
+  const absentDates = attendance
+    .filter((r) => r.status === "absent")
+    .map((r) => formatBanglaIsoDate(r.sessionDate));
 
   return (
     <AppShell
@@ -97,41 +105,45 @@ export default async function GuardianMonthlyReportPage({
         {/* Controls (hidden when printing) */}
         <Card className="no-print">
           <CardContent className="pt-5 flex flex-wrap items-end justify-between gap-3">
-            <form
-              method="GET"
-              action="/guardian/reports"
-              className="flex flex-wrap items-end gap-3"
-            >
-              <input type="hidden" name="student" value={child.studentId} />
-              <div className="space-y-1.5">
-                <Label htmlFor="report-month">প্রতিবেদনের মাস</Label>
-                <Input
-                  id="report-month"
-                  name="month"
-                  type="month"
-                  defaultValue={month.yearMonth}
-                />
-              </div>
-              <Button type="submit" variant="secondary">
-                দেখুন
-              </Button>
-            </form>
-
+            <BanglaMonthPicker
+              actionPath="/guardian/reports"
+              studentId={child.studentId}
+              currentYearMonth={month.yearMonth}
+              label="প্রতিবেদনের মাস"
+            />
             <PrintReportButton />
           </CardContent>
         </Card>
 
         {/* Printable Report Sheet */}
         <article className="rounded-2xl border-2 border-border bg-card p-5 sm:p-8 space-y-6 shadow-xs">
-          {/* Formal Header */}
-          <header className="border-b-2 border-border pb-4 text-center space-y-1">
+          {/* Formal Header with Coaching Center Contact Info */}
+          <header className="border-b-2 border-border pb-4 text-center space-y-1.5">
             <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
               <GraduationCap className="h-7 w-7" aria-hidden="true" />
             </div>
             <h1 className="text-2xl font-extrabold text-foreground">
-              {membership.centerName}
+              {centerProfile?.name ?? membership.centerName}
             </h1>
-            <p className="text-base font-bold text-primary">
+            {centerProfile?.phone || centerProfile?.address ? (
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-medium text-muted-foreground">
+                {centerProfile.phone ? (
+                  <span className="inline-flex items-center gap-1">
+                    <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                    {toBanglaDigits(
+                      formatLocalBangladeshPhone(centerProfile.phone),
+                    )}
+                  </span>
+                ) : null}
+                {centerProfile.address ? (
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                    {centerProfile.address}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
+            <p className="pt-1 text-base font-bold text-primary">
               মাসিক অগ্রগতি প্রতিবেদন — {month.banglaLabel}
             </p>
           </header>
@@ -158,8 +170,8 @@ export default async function GuardianMonthlyReportPage({
             </div>
           </section>
 
-          {/* 1. Attendance Section */}
-          <section className="print-break-inside-avoid space-y-2">
+          {/* 1. Attendance Section (with specific absent dates) */}
+          <section className="print-break-inside-avoid space-y-2.5">
             <h2 className="text-lg font-extrabold text-foreground border-b border-border pb-1">
               ১. মাসিক হাজিরা
             </h2>
@@ -186,9 +198,19 @@ export default async function GuardianMonthlyReportPage({
             <p className="text-sm font-medium text-foreground/85 pt-1">
               {describeAttendanceInBangla(attSummary.present, attSummary.total)}
             </p>
+            {absentDates.length > 0 ? (
+              <div className="rounded-xl border border-status-absent-border bg-status-absent-bg/30 px-3.5 py-2.5 text-sm">
+                <span className="font-bold text-status-absent-fg">
+                  অনুপস্থিতির তারিখসমূহ:{" "}
+                </span>
+                <span className="font-medium text-foreground">
+                  {absentDates.join(" • ")}
+                </span>
+              </div>
+            ) : null}
           </section>
 
-          {/* 2. Examination Results Section */}
+          {/* 2. Examination Results Section (with pass marks & Pass/Fail status) */}
           <section className="print-break-inside-avoid space-y-3">
             <h2 className="text-lg font-extrabold text-foreground border-b border-border pb-1">
               ২. প্রকাশিত পরীক্ষার ফলাফল ({month.banglaLabel})
@@ -202,7 +224,7 @@ export default async function GuardianMonthlyReportPage({
                 {monthExams.map((exam) => (
                   <div
                     key={exam.examinationId}
-                    className="rounded-xl border border-border p-4 space-y-2"
+                    className="rounded-xl border border-border p-4 space-y-2.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-bold text-foreground">{exam.title}</p>
@@ -210,20 +232,55 @@ export default async function GuardianMonthlyReportPage({
                         {formatBanglaIsoDate(exam.examDate)}
                       </span>
                     </div>
-                    <div className="space-y-1.5">
-                      {exam.subjects.map((sub) => (
-                        <div
-                          key={sub.subjectName}
-                          className="flex justify-between text-sm border-b border-border/60 pb-1 last:border-b-0"
-                        >
-                          <span>{sub.subjectName}</span>
-                          <span className="font-bold">
-                            {sub.isAbsent
-                              ? "অনুপস্থিত"
-                              : `${toBanglaDigits(formatCleanMarks(sub.obtainedMarks))} / ${toBanglaDigits(sub.maxMarks)}`}
-                          </span>
-                        </div>
-                      ))}
+                    <div className="space-y-2">
+                      {exam.subjects.map((sub) => {
+                        const outcome = evaluateMarkOutcome(
+                          sub.obtainedMarks,
+                          sub.isAbsent,
+                          sub.passMarks,
+                        );
+                        return (
+                          <div
+                            key={sub.subjectName}
+                            className="flex flex-wrap items-center justify-between gap-2 text-sm border-b border-border/60 pb-2 last:border-b-0 last:pb-0"
+                          >
+                            <div>
+                              <span className="font-semibold text-foreground">
+                                {sub.subjectName}
+                              </span>
+                              {sub.passMarks !== null ? (
+                                <span className="ml-2 text-xs text-muted-foreground">
+                                  (পাশ: {toBanglaDigits(sub.passMarks)})
+                                </span>
+                              ) : null}
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              {!sub.isAbsent ? (
+                                <span className="font-bold text-foreground">
+                                  {toBanglaDigits(
+                                    formatCleanMarks(sub.obtainedMarks),
+                                  )}{" "}
+                                  / {toBanglaDigits(sub.maxMarks)}
+                                </span>
+                              ) : null}
+                              {outcome === "absent" ? (
+                                <StatusBadge status="absent" />
+                              ) : outcome === "failed" ? (
+                                <StatusBadge
+                                  status="pending"
+                                  labelOverride="আরও চর্চা প্রয়োজন"
+                                />
+                              ) : outcome === "passed" ? (
+                                <StatusBadge
+                                  status="present"
+                                  labelOverride="উত্তীর্ণ"
+                                />
+                              ) : null}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                     <p className="text-xs font-semibold text-primary pt-1">
                       {describeExamPerformanceInBangla(
@@ -237,7 +294,7 @@ export default async function GuardianMonthlyReportPage({
             )}
           </section>
 
-          {/* 3. Teacher Comments Section */}
+          {/* 3. Teacher Comments Section (with exam name & date) */}
           <section className="print-break-inside-avoid space-y-2">
             <h2 className="text-lg font-extrabold text-foreground border-b border-border pb-1">
               ৩. শিক্ষকের মন্তব্য
@@ -253,9 +310,13 @@ export default async function GuardianMonthlyReportPage({
                     key={c.id}
                     className="rounded-xl bg-secondary/35 px-4 py-3 text-sm"
                   >
-                    <p className="text-foreground">{c.comment}</p>
+                    <p className="text-foreground leading-relaxed">
+                      {c.comment}
+                    </p>
                     <p className="mt-1 text-xs font-semibold text-muted-foreground">
                       — {c.teacherName}
+                      {c.examTitle ? ` • ${c.examTitle}` : ""} •{" "}
+                      {formatBanglaDate(c.createdAt)}
                     </p>
                   </li>
                 ))}
