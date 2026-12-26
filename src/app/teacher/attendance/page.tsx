@@ -95,6 +95,7 @@ export default async function TeacherAttendancePage({
                 sessionDate={sheet.sessionDate}
                 sessionNumber={sheet.sessionNumber}
                 students={sheet.students}
+                isPastDateForTeacher={sheet.sessionDate < getDhakaTodayIso()}
                 existingSession={
                   sheet.existingSession
                     ? {

@@ -42,6 +42,7 @@ interface AttendanceSheetProps {
     editDeadlineIso: string;
     canEdit: boolean;
   } | null;
+  isPastDateForTeacher?: boolean;
 }
 
 /**
@@ -56,6 +57,7 @@ export function AttendanceSheet({
   sessionNumber,
   students,
   existingSession,
+  isPastDateForTeacher = false,
 }: AttendanceSheetProps) {
   const [statusMap, setStatusMap] = useState<Record<string, AttendanceStatus>>(
     () => {
@@ -166,10 +168,28 @@ export function AttendanceSheet({
           )}
         </div>
       ) : (
-        <p className="rounded-xl bg-accent/50 px-4 py-2.5 text-sm font-semibold text-accent-foreground">
-          সব শিক্ষার্থী স্বাভাবিকভাবে <strong>উপস্থিত ✓</strong> হিসেবে চিহ্নিত
-          আছে। কেউ অনুপস্থিত থাকলে তার নামের ওপর ট্যাপ করুন।
-        </p>
+        <div className="space-y-2">
+          <p className="rounded-xl bg-accent/50 px-4 py-2.5 text-sm font-semibold text-accent-foreground">
+            সব শিক্ষার্থী স্বাভাবিকভাবে <strong>উপস্থিত ✓</strong> হিসেবে চিহ্নিত
+            আছে। কেউ অনুপস্থিত থাকলে তার নামের ওপর ট্যাপ করুন।
+          </p>
+          {isPastDateForTeacher ? (
+            <div
+              role="note"
+              className="flex items-start gap-2 rounded-xl border border-status-pending-border bg-status-pending-bg px-4 py-2.5 text-sm font-semibold text-status-pending-fg"
+            >
+              <AlertCircle
+                className="mt-0.5 h-4 w-4 shrink-0"
+                aria-hidden="true"
+              />
+              <span>
+                সতর্কতা: এটি পূর্বের তারিখের হাজিরা। জমা দেওয়ার পর এটি
+                স্বয়ংক্রিয়ভাবে লক হয়ে যাবে — জমা দেওয়ার আগে সব শিক্ষার্থীর তথ্য
+                ভালোভাবে মিলিয়ে নিন।
+              </span>
+            </div>
+          ) : null}
+        </div>
       )}
 
       {/* Action Feedback */}

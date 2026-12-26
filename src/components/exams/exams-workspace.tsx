@@ -149,29 +149,39 @@ export function ExamsWorkspace({
                       </Link>
                     </Button>
 
-                    <form action={toggleExamPublishAction}>
-                      <input type="hidden" name="examinationId" value={exam.id} />
-                      <input
-                        type="hidden"
-                        name="nextStatus"
-                        value={
-                          exam.status === "published" ? "draft" : "published"
-                        }
-                      />
-                      <Button type="submit" size="sm" variant="secondary">
-                        {exam.status === "published" ? (
-                          <>
-                            <EyeOff className="h-4 w-4" aria-hidden="true" />
-                            <span>খসড়ায় নিন</span>
-                          </>
-                        ) : (
-                          <>
-                            <Eye className="h-4 w-4" aria-hidden="true" />
-                            <span>ফলাফল প্রকাশ করুন</span>
-                          </>
-                        )}
-                      </Button>
-                    </form>
+                    {exam.status === "draft" && exam.subjectCount === 0 ? (
+                      <span className="rounded-lg bg-status-pending-bg px-2.5 py-1.5 text-xs font-semibold text-status-pending-fg">
+                        প্রকাশের আগে বিষয় যুক্ত করুন
+                      </span>
+                    ) : (
+                      <form action={toggleExamPublishAction}>
+                        <input
+                          type="hidden"
+                          name="examinationId"
+                          value={exam.id}
+                        />
+                        <input
+                          type="hidden"
+                          name="nextStatus"
+                          value={
+                            exam.status === "published" ? "draft" : "published"
+                          }
+                        />
+                        <Button type="submit" size="sm" variant="secondary">
+                          {exam.status === "published" ? (
+                            <>
+                              <EyeOff className="h-4 w-4" aria-hidden="true" />
+                              <span>খসড়ায় নিন</span>
+                            </>
+                          ) : (
+                            <>
+                              <Eye className="h-4 w-4" aria-hidden="true" />
+                              <span>ফলাফল প্রকাশ করুন</span>
+                            </>
+                          )}
+                        </Button>
+                      </form>
+                    )}
 
                     {role === "admin" ? (
                       <form

@@ -1,9 +1,9 @@
 import { ClipboardCheck, Users } from "lucide-react";
 import { EmptyState } from "@/components/design-system/empty-state";
 import { StatusBadge } from "@/components/design-system/status-badge";
+import { BanglaMonthPicker } from "@/components/guardian/bangla-month-picker";
 import { ChildSwitcher } from "@/components/guardian/child-switcher";
 import { AppShell } from "@/components/layout/app-shell";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -11,8 +11,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { summarizeAttendance } from "@/lib/attendance/rules";
 import { requireRole } from "@/lib/auth/guards";
 import { formatBanglaIsoDate, toBanglaDigits } from "@/lib/bangla";
@@ -84,26 +82,14 @@ export default async function GuardianAttendancePage({
           extraQuery={{ month: month.yearMonth }}
         />
 
-        {/* Month Selector */}
+        {/* Month Selector (Pure Bangla) */}
         <Card>
           <CardContent className="pt-5">
-            <form
-              method="GET"
-              action="/guardian/attendance"
-              className="flex flex-wrap items-end gap-3"
-            >
-              <input type="hidden" name="student" value={child.studentId} />
-              <div className="flex-1 min-w-48 space-y-1.5">
-                <Label htmlFor="att-month">মাস নির্বাচন করুন</Label>
-                <Input
-                  id="att-month"
-                  name="month"
-                  type="month"
-                  defaultValue={month.yearMonth}
-                />
-              </div>
-              <Button type="submit">দেখুন</Button>
-            </form>
+            <BanglaMonthPicker
+              actionPath="/guardian/attendance"
+              studentId={child.studentId}
+              currentYearMonth={month.yearMonth}
+            />
           </CardContent>
         </Card>
 
