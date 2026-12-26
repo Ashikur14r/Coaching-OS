@@ -11,6 +11,7 @@ import {
 import { SubmitButton } from "@/components/design-system/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { toBanglaDigits } from "@/lib/bangla";
 
 const INITIAL: ExamActionState = {};
 
@@ -258,7 +259,8 @@ export function TeacherCommentForm({
             <option value="">-- শিক্ষার্থী বাছাই করুন --</option>
             {students.map((st) => (
               <option key={st.id} value={st.id}>
-                {st.fullName} (রোল {st.rollNumber} • {st.batchName})
+                {st.fullName} (রোল {toBanglaDigits(st.rollNumber)} •{" "}
+                {st.batchName})
               </option>
             ))}
           </select>

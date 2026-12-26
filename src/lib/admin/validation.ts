@@ -131,7 +131,7 @@ export const createTeacherSchema = z.object({
   email: optionalEmailSchema,
   initialPassword: z
     .string()
-    .min(6, "প্রাথমিক পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে")
+    .min(8, "প্রাথমিক পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে")
     .max(64, "পাসওয়ার্ড খুব বড় হয়েছে"),
 });
 
@@ -196,7 +196,7 @@ export const createGuardianSchema = z.object({
   email: optionalEmailSchema,
   initialPassword: z
     .string()
-    .min(6, "প্রাথমিক পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে")
+    .min(8, "প্রাথমিক পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে")
     .max(64, "পাসওয়ার্ড খুব বড় হয়েছে"),
   studentId: z.string().uuid("সঠিক শিক্ষার্থী নির্বাচন করুন"),
   relationship: z
@@ -205,6 +205,28 @@ export const createGuardianSchema = z.object({
     .min(1, "সম্পর্ক লিখুন (যেমন: পিতা, মাতা)")
     .max(50)
     .default("অভিভাবক"),
+});
+
+export const updateStudentSchema = z.object({
+  studentId: z.string().uuid("সঠিক শিক্ষার্থী পাওয়া যায়নি"),
+  fullName: z
+    .string()
+    .trim()
+    .min(2, "শিক্ষার্থীর পূর্ণ নাম দিন")
+    .max(120, "নাম খুব বড় হয়েছে"),
+  rollNumber: z
+    .string()
+    .trim()
+    .min(1, "রোল নম্বর দিন")
+    .max(30, "রোল নম্বর খুব বড় হয়েছে")
+    .transform((v) => toEnglishDigits(v)),
+  batchId: z.string().uuid("সঠিক ব্যাচ নির্বাচন করুন"),
+  schoolName: z
+    .string()
+    .trim()
+    .max(150)
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
 });
 
 export const linkExistingGuardianSchema = z.object({

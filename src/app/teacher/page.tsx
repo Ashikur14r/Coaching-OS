@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/guards";
+import { toBanglaDigits } from "@/lib/bangla";
 import { getAccessibleBatchesForAttendance } from "@/services/attendance";
 
 export default async function TeacherDashboardPage() {
@@ -43,7 +44,7 @@ export default async function TeacherDashboardPage() {
 
         <section aria-label="আপনার ব্যাচ" className="space-y-3">
           <h2 className="text-lg font-bold text-foreground">
-            আপনার নির্ধারিত ব্যাচ ({batches.length})
+            আপনার নির্ধারিত ব্যাচ ({toBanglaDigits(batches.length)}টি)
           </h2>
 
           {batches.length === 0 ? (

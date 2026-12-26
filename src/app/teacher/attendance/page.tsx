@@ -103,6 +103,8 @@ export default async function TeacherAttendancePage({
                         submittedAtIso:
                           sheet.existingSession.submittedAt.toISOString(),
                         updatedByName: sheet.existingSession.updatedByName,
+                        editDeadlineIso:
+                          sheet.existingSession.editDeadlineAt.toISOString(),
                         canEdit: sheet.existingSession.canEdit,
                       }
                     : null

@@ -52,3 +52,29 @@ export function formatBanglaDate(date: Date): string {
     timeZone: "Asia/Dhaka",
   }).format(date);
 }
+
+/**
+ * Formats an ISO date string (`YYYY-MM-DD`) into a readable Bangla date (e.g., "২৭ ডিসেম্বর ২০২৬").
+ */
+export function formatBanglaIsoDate(isoDate: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+    return toBanglaDigits(isoDate);
+  }
+  const parsed = new Date(`${isoDate}T12:00:00+06:00`);
+  if (Number.isNaN(parsed.getTime())) {
+    return toBanglaDigits(isoDate);
+  }
+  return formatBanglaDate(parsed);
+}
+
+/**
+ * Formats a Date into a short Bangla time string in Asia/Dhaka (e.g., "৯:৩০ AM" / "সকাল ৯:৩০").
+ */
+export function formatBanglaTime(date: Date): string {
+  return new Intl.DateTimeFormat("bn-BD", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Dhaka",
+  }).format(date);
+}

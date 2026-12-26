@@ -4,6 +4,7 @@ import {
   CreateGuardianForm,
   LinkExistingGuardianForm,
 } from "@/components/admin/guardian-forms";
+import { ResetPasswordPanel } from "@/components/admin/reset-password-panel";
 import { EmptyState } from "@/components/design-system/empty-state";
 import { AppShell } from "@/components/layout/app-shell";
 import {
@@ -154,6 +155,13 @@ export default async function AdminGuardiansPage() {
                         ))}
                       </div>
                     )}
+
+                    <div className="border-t border-border pt-3">
+                      <ResetPasswordPanel
+                        profileId={guardian.profileId}
+                        role="guardian"
+                      />
+                    </div>
                   </CardContent>
                 </Card>
               ))}

@@ -11,6 +11,7 @@ import { CopyLoginCard } from "@/components/admin/copy-login-card";
 import { SubmitButton } from "@/components/design-system/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { toBanglaDigits } from "@/lib/bangla";
 
 const INITIAL: AdminActionState = {};
 
@@ -96,7 +97,7 @@ export function CreateGuardianForm({
               <option value="">-- শিক্ষার্থী নির্বাচন করুন --</option>
               {students.map((st) => (
                 <option key={st.id} value={st.id}>
-                  {st.fullName} (রোল {st.rollNumber} • {st.batchName})
+                  {st.fullName} (রোল {toBanglaDigits(st.rollNumber)} • {st.batchName})
                 </option>
               ))}
             </select>
@@ -129,7 +130,7 @@ export function CreateGuardianForm({
               id="guardian-password"
               name="initialPassword"
               type="text"
-              placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন"
+              placeholder="কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন"
               required
             />
             {state.fieldErrors?.initialPassword ? (
@@ -226,7 +227,7 @@ export function LinkExistingGuardianForm({
             <option value="">-- শিক্ষার্থী বাছাই করুন --</option>
             {students.map((st) => (
               <option key={st.id} value={st.id}>
-                {st.fullName} (রোল {st.rollNumber})
+                {st.fullName} (রোল {toBanglaDigits(st.rollNumber)})
               </option>
             ))}
           </select>
@@ -242,6 +243,8 @@ export function LinkExistingGuardianForm({
           >
             <option value="পিতা">পিতা</option>
             <option value="মাতা">মাতা</option>
+            <option value="বড় ভাই">বড় ভাই</option>
+            <option value="বড় বোন">বড় বোন</option>
             <option value="অভিভাবক">অভিভাবক</option>
           </select>
         </div>

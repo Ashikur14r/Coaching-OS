@@ -1,6 +1,7 @@
 "use server";
 
-import { and, eq, isNull, or } from "drizzle-orm";
+import { randomBytes } from "crypto";
+import { and, eq, isNull, ne, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getDb, schema } from "@/db";
 import { requireRole } from "@/lib/auth/guards";
@@ -15,6 +16,7 @@ import {
   createTeacherSchema,
   linkExistingGuardianSchema,
   updateCenterProfileSchema,
+  updateStudentSchema,
 } from "@/lib/admin/validation";
 
 export interface AdminActionState {
@@ -772,4 +774,181 @@ export async function unlinkGuardianAction(formData: FormData): Promise<void> {
 
   revalidatePath("/admin/guardians");
   revalidatePath("/admin/students");
+}
+
+/* ============================================================================
+ * 6. Update Student Info (Name, Roll, Batch, School)
+ * ========================================================================== */
+export async function updateStudentAction(
+  _prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const { membership } = await requireRole(["admin"]);
+
+  const parsed = updateStudentSchema.safeParse({
+    studentId: String(formData.get("studentId") ?? ""),
+    fullName: String(formData.get("fullName") ?? ""),
+    rollNumber: String(formData.get("rollNumber") ?? ""),
+    batchId: String(formData.get("batchId") ?? ""),
+    schoolName: String(formData.get("schoolName") ?? ""),
+  });
+
+  if (!parsed.success) {
+    return { fieldErrors: extractFieldErrors(parsed.error.issues) };
+  }
+
+  const db = getDb();
+
+  const [validBatch] = await db
+    .select({ id: schema.batches.id, classId: schema.batches.classId })
+    .from(schema.batches)
+    .where(
+      and(
+        eq(schema.batches.id, parsed.data.batchId),
+        eq(schema.batches.centerId, membership.centerId),
+        isNull(schema.batches.deletedAt),
+      ),
+    )
+    .limit(1);
+
+  if (!validBatch) {
+    return { error: "নির্বাচিত ব্যাচটি পাওয়া যায়নি।" };
+  }
+
+  const duplicateRoll = await db
+    .select({ id: schema.students.id })
+    .from(schema.students)
+    .where(
+      and(
+        eq(schema.students.centerId, membership.centerId),
+        eq(schema.students.batchId, validBatch.id),
+        eq(schema.students.rollNumber, parsed.data.rollNumber),
+        ne(schema.students.id, parsed.data.studentId),
+        isNull(schema.students.deletedAt),
+      ),
+    )
+    .limit(1);
+
+  if (duplicateRoll.length > 0) {
+    return {
+      fieldErrors: {
+        rollNumber: "এই ব্যাচে একই রোল নম্বরের আরেকজন শিক্ষার্থী আছে।",
+      },
+    };
+  }
+
+  await db
+    .update(schema.students)
+    .set({
+      fullName: parsed.data.fullName,
+      rollNumber: parsed.data.rollNumber,
+      classId: validBatch.classId,
+      batchId: validBatch.id,
+      schoolName: parsed.data.schoolName,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(schema.students.id, parsed.data.studentId),
+        eq(schema.students.centerId, membership.centerId),
+        isNull(schema.students.deletedAt),
+      ),
+    );
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/students");
+  revalidatePath("/admin/guardians");
+  return { success: "শিক্ষার্থীর তথ্য আপডেট হয়েছে ✓" };
+}
+
+/* ============================================================================
+ * 7. Admin 1-Click Password Reset for Teacher / Guardian
+ * ========================================================================== */
+function generateTempPassword(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+  const bytes = randomBytes(8);
+  let out = "";
+  for (let i = 0; i < 8; i += 1) {
+    out += chars[bytes[i]! % chars.length];
+  }
+  return out;
+}
+
+export async function resetMemberPasswordAction(
+  _prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const { membership } = await requireRole(["admin"]);
+  const targetProfileId = String(formData.get("profileId") ?? "");
+  const expectedRole =
+    String(formData.get("role") ?? "") === "teacher" ? "teacher" : "guardian";
+
+  if (!targetProfileId) {
+    return { error: "সঠিক অ্যাকাউন্ট পাওয়া যায়নি।" };
+  }
+
+  const db = getDb();
+  const [target] = await db
+    .select({
+      profileId: schema.profiles.id,
+      fullName: schema.profiles.fullName,
+      phone: schema.profiles.phone,
+      email: schema.profiles.email,
+    })
+    .from(schema.centerMembers)
+    .innerJoin(
+      schema.profiles,
+      eq(schema.centerMembers.profileId, schema.profiles.id),
+    )
+    .where(
+      and(
+        eq(schema.centerMembers.centerId, membership.centerId),
+        eq(schema.centerMembers.profileId, targetProfileId),
+        eq(schema.centerMembers.role, expectedRole),
+      ),
+    )
+    .limit(1);
+
+  if (!target || !target.phone) {
+    return { error: "এই সেন্টারে অ্যাকাউন্টটি পাওয়া যায়নি।" };
+  }
+
+  const tempPassword = generateTempPassword();
+  const newHash = await hashPassword(tempPassword);
+  const now = new Date();
+
+  await db.transaction(async (tx) => {
+    await tx
+      .update(schema.profiles)
+      .set({
+        passwordHash: newHash,
+        mustChangePassword: true,
+        updatedAt: now,
+      })
+      .where(eq(schema.profiles.id, target.profileId));
+
+    // Revoke all existing active sessions for security
+    await tx
+      .update(schema.sessions)
+      .set({ revokedAt: now })
+      .where(
+        and(
+          eq(schema.sessions.profileId, target.profileId),
+          isNull(schema.sessions.revokedAt),
+        ),
+      );
+  });
+
+  return {
+    success: "নতুন পাসওয়ার্ড তৈরি হয়েছে ✓",
+    createdLogin: {
+      centerName: membership.centerName,
+      role: expectedRole,
+      fullName: target.fullName,
+      phone: target.phone,
+      email: target.email,
+      initialPassword: tempPassword,
+      loginUrl: getLoginUrl(),
+    },
+  };
 }

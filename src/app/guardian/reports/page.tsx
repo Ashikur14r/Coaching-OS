@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { summarizeAttendance } from "@/lib/attendance/rules";
 import { requireRole } from "@/lib/auth/guards";
-import { toBanglaDigits } from "@/lib/bangla";
+import { formatBanglaIsoDate, toBanglaDigits } from "@/lib/bangla";
 import { formatCleanMarks } from "@/lib/exams/scoring";
 import {
   describeAttendanceInBangla,
@@ -84,6 +84,7 @@ export default async function GuardianMonthlyReportPage({
       centerName={membership.centerName}
       userName={user.fullName}
       showLogout
+      navQuerySuffix={`?student=${child.studentId}`}
     >
       <div className="space-y-6">
         <ChildSwitcher
@@ -206,7 +207,7 @@ export default async function GuardianMonthlyReportPage({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-bold text-foreground">{exam.title}</p>
                       <span className="text-xs text-muted-foreground">
-                        {exam.examDate}
+                        {formatBanglaIsoDate(exam.examDate)}
                       </span>
                     </div>
                     <div className="space-y-1.5">

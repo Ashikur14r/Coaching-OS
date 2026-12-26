@@ -1,5 +1,6 @@
 import { KeyRound } from "lucide-react";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
+import { LogoutButton } from "@/components/auth/logout-button";
 import {
   Card,
   CardContent,
@@ -30,7 +31,10 @@ export default async function ChangePasswordPage() {
 
         <Card>
           <CardHeader className="pb-4">
-            <CardTitle className="text-lg">পাসওয়ার্ড পরিবর্তন</CardTitle>
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="text-lg">পাসওয়ার্ড পরিবর্তন</CardTitle>
+              <LogoutButton />
+            </div>
             <CardDescription>
               নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।
             </CardDescription>
