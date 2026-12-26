@@ -6,6 +6,7 @@ import {
   Settings,
   Layers,
   Clock,
+  Award,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { ActionCard } from "@/components/design-system/action-card";
@@ -88,19 +89,28 @@ export default async function AdminDashboardPage() {
           />
         </section>
 
-        {/* Primary Action: Today's Attendance */}
-        <ActionCard
-          href="/admin/attendance"
-          title="আজকের হাজিরা দেখুন, নিন বা সংশোধন করুন"
-          description="সব ব্যাচের দৈনিক হাজিরা, সংশোধন এবং সম্পূর্ণ অডিট ইতিহাস দেখুন"
-          icon={ClipboardCheck}
-          badgeText={
-            todayAttendance.pendingBatches > 0
-              ? `${toBanglaDigits(todayAttendance.pendingBatches)}টি বাকি`
-              : "সম্পন্ন ✓"
-          }
-          accent="present"
-        />
+        {/* Primary Actions: Attendance & Exams */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <ActionCard
+            href="/admin/attendance"
+            title="আজকের হাজিরা দেখুন বা নিন"
+            description="সব ব্যাচের দৈনিক হাজিরা, সংশোধন ও অডিট ইতিহাস"
+            icon={ClipboardCheck}
+            badgeText={
+              todayAttendance.pendingBatches > 0
+                ? `${toBanglaDigits(todayAttendance.pendingBatches)}টি বাকি`
+                : "সম্পন্ন ✓"
+            }
+            accent="present"
+          />
+          <ActionCard
+            href="/admin/exams"
+            title="পরীক্ষা, নম্বর ও মন্তব্য"
+            description="পরীক্ষা তৈরি, নম্বর এন্ট্রি, ফলাফল প্রকাশ ও মন্তব্য"
+            icon={Award}
+            accent="primary"
+          />
+        </div>
 
         {/* Visual-First Management Shortcuts */}
         <section aria-label="প্রধান ব্যবস্থাপনা" className="space-y-3">
