@@ -6,6 +6,8 @@ import {
   FileBarChart2,
   Settings,
   BookOpen,
+  UserCheck,
+  HeartHandshake,
   type LucideIcon,
 } from "lucide-react";
 import type { UserRole } from "@/types/roles";
@@ -24,9 +26,9 @@ export interface NavItem {
 export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
   admin: [
     { href: "/admin", label: "মূল পাতা", icon: Home },
-    { href: "/admin/attendance", label: "হাজিরা", icon: ClipboardCheck },
     { href: "/admin/students", label: "শিক্ষার্থী", icon: Users },
-    { href: "/admin/exams", label: "পরীক্ষার ফল", icon: Award },
+    { href: "/admin/teachers", label: "শিক্ষক", icon: UserCheck },
+    { href: "/admin/guardians", label: "অভিভাবক", icon: HeartHandshake },
     { href: "/admin/settings", label: "ব্যবস্থাপনা", icon: Settings },
   ],
   teacher: [
