@@ -23,18 +23,40 @@ describe("Attendance edit-lock rules (Section 3.1)", () => {
     expect(deadline.toISOString()).toBe("2026-12-27T06:00:00.000Z");
   });
 
-  it("allows teachers to edit ONLY before or at editDeadlineAt, while admins can edit anytime", () => {
-    const deadline = new Date("2026-12-27T04:30:00.000Z");
+  it("allows editing ONLY on the same Dhaka calendar day (and before deadline for teachers)", () => {
+    const deadline = new Date("2026-12-27T04:30:00.000Z"); // 10:30 AM Dhaka on 2026-12-27
     const beforeDeadline = new Date("2026-12-27T04:29:59.000Z");
-    const afterDeadline = new Date("2026-12-27T04:30:01.000Z");
+    const afterDeadlineSameDay = new Date("2026-12-27T04:30:01.000Z");
+    const nextDay = new Date("2026-12-28T04:00:00.000Z");
 
-    expect(canUserEditSession("teacher", deadline, beforeDeadline)).toBe(true);
-    expect(canUserEditSession("teacher", deadline, afterDeadline)).toBe(false);
+    expect(
+      canUserEditSession("teacher", deadline, beforeDeadline, "2026-12-27"),
+    ).toBe(true);
+    expect(
+      canUserEditSession(
+        "teacher",
+        deadline,
+        afterDeadlineSameDay,
+        "2026-12-27",
+      ),
+    ).toBe(false);
 
-    expect(canUserEditSession("admin", deadline, beforeDeadline)).toBe(true);
-    expect(canUserEditSession("admin", deadline, afterDeadline)).toBe(true);
+    // Same day: admin can edit even after class deadline
+    expect(
+      canUserEditSession("admin", deadline, afterDeadlineSameDay, "2026-12-27"),
+    ).toBe(true);
 
-    expect(canUserEditSession("guardian", deadline, beforeDeadline)).toBe(false);
+    // Different day: NOBODY (neither teacher nor admin) can edit
+    expect(canUserEditSession("admin", deadline, nextDay, "2026-12-27")).toBe(
+      false,
+    );
+    expect(canUserEditSession("teacher", deadline, nextDay, "2026-12-27")).toBe(
+      false,
+    );
+
+    expect(
+      canUserEditSession("guardian", deadline, beforeDeadline, "2026-12-27"),
+    ).toBe(false);
   });
 });
 

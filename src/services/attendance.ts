@@ -244,7 +244,12 @@ export async function getAttendanceSessionSheet(
       updatedByName: nameByProfile.get(sessionRow.updatedBy) ?? "অজানা",
       updatedAt: sessionRow.updatedAt,
       editDeadlineAt: sessionRow.editDeadlineAt,
-      canEdit: canUserEditSession(role, sessionRow.editDeadlineAt, serverNow),
+      canEdit: canUserEditSession(
+        role,
+        sessionRow.editDeadlineAt,
+        serverNow,
+        sessionDate,
+      ),
     },
     students: studentRows.map((s) => ({
       studentId: s.id,

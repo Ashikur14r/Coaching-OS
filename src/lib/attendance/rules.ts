@@ -42,16 +42,22 @@ export function computeEditDeadlineAt(
 }
 
 /**
- * Enforces the approved attendance edit-lock rule (Section 3.1):
- * - Admins can edit/correct attendance at any time.
- * - Teachers can edit ONLY until `editDeadlineAt` (server clock).
+ * Enforces the attendance edit-lock rules:
+ * - Attendance can ONLY be edited on the SAME calendar day (Asia/Dhaka) as `sessionDate`.
+ *   Once the day passes, neither Teacher nor Admin can modify historical attendance.
+ * - On the same day: Admins can edit anytime; Teachers can edit until `editDeadlineAt`.
  * - Guardians can never edit attendance.
  */
 export function canUserEditSession(
   role: UserRole,
   editDeadlineAt: Date,
   serverNow: Date = new Date(),
+  sessionDate?: string,
 ): boolean {
+  if (sessionDate && sessionDate !== getDhakaTodayIso(serverNow)) {
+    return false;
+  }
+
   if (role === "admin") {
     return true;
   }

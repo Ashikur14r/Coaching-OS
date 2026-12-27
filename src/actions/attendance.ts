@@ -222,6 +222,7 @@ export async function correctAttendanceAction(
     .select({
       id: schema.attendanceSessions.id,
       batchId: schema.attendanceSessions.batchId,
+      sessionDate: schema.attendanceSessions.sessionDate,
       editDeadlineAt: schema.attendanceSessions.editDeadlineAt,
     })
     .from(schema.attendanceSessions)
@@ -249,10 +250,17 @@ export async function correctAttendanceAction(
   }
 
   const serverNow = new Date();
-  if (!canUserEditSession(role, session.editDeadlineAt, serverNow)) {
+  if (
+    !canUserEditSession(
+      role,
+      session.editDeadlineAt,
+      serverNow,
+      session.sessionDate,
+    )
+  ) {
     return {
       error:
-        "ক্লাসের সময় শেষ হয়ে যাওয়ায় হাজিরা লক হয়ে গেছে। এখন শুধুমাত্র পরিচালক সংশোধন করতে পারবেন।",
+        "যেদিনের হাজিরা সেদিন ছাড়া (অথবা ক্লাসের সময় শেষ হওয়ার পর) আর সংশোধন করা যাবে না।",
     };
   }
 
