@@ -11,7 +11,8 @@ const globalForDb = globalThis as unknown as {
 
 /**
  * Provider-agnostic PostgreSQL client (works identically on Neon, Supabase, or local Postgres).
- * Uses `prepare: false` for compatibility with transaction poolers (Neon pooler / Supabase Supavisor).
+ * - `prepare: false` for transaction pooler compatibility (Neon / Supavisor).
+ * - `fetch_types: false` avoids an extra cold-start pg_type introspection roundtrip on serverless.
  */
 export function getDb(): Database {
   if (globalForDb.coachingOsDb) {
@@ -27,17 +28,16 @@ export function getDb(): Database {
 
   const sqlClient = postgres(connectionString, {
     prepare: false,
-    max: 10,
+    fetch_types: false,
+    max: 5,
     idle_timeout: 20,
     connect_timeout: 10,
   });
 
   const db = drizzle(sqlClient, { schema });
 
-  if (process.env.NODE_ENV !== "production") {
-    globalForDb.coachingOsSql = sqlClient;
-    globalForDb.coachingOsDb = db;
-  }
+  globalForDb.coachingOsSql = sqlClient;
+  globalForDb.coachingOsDb = db;
 
   return db;
 }

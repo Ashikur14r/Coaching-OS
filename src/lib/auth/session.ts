@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 import { getDb, schema } from "@/db";
@@ -60,88 +61,94 @@ export async function createSession(profileId: string): Promise<void> {
 }
 
 /**
- * Reads and verifies the current session cookie against PostgreSQL.
- * Never returns password hashes or internal tokens.
+ * Reads and verifies the current session cookie against PostgreSQL in a SINGLE SQL query.
+ * Wrapped in React `cache()` so multiple server components/guards in the same request
+ * never query the database more than once.
  */
-export async function getCurrentSession(): Promise<AuthenticatedUser | null> {
-  const cookieStore = await cookies();
-  const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+export const getCurrentSession = cache(
+  async (): Promise<AuthenticatedUser | null> => {
+    const cookieStore = await cookies();
+    const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
 
-  if (!rawToken || !process.env.DATABASE_URL) {
-    return null;
-  }
+    if (!rawToken || !process.env.DATABASE_URL) {
+      return null;
+    }
 
-  const tokenHash = hashSessionToken(rawToken);
-  const now = new Date();
-  const db = getDb();
+    const tokenHash = hashSessionToken(rawToken);
+    const now = new Date();
+    const db = getDb();
 
-  const [sessionRow] = await db
-    .select({
-      sessionId: schema.sessions.id,
-      profileId: schema.profiles.id,
-      fullName: schema.profiles.fullName,
-      phone: schema.profiles.phone,
-      email: schema.profiles.email,
-      mustChangePassword: schema.profiles.mustChangePassword,
-      isActive: schema.profiles.isActive,
-    })
-    .from(schema.sessions)
-    .innerJoin(
-      schema.profiles,
-      eq(schema.sessions.profileId, schema.profiles.id),
-    )
-    .where(
-      and(
-        eq(schema.sessions.tokenHash, tokenHash),
-        isNull(schema.sessions.revokedAt),
-        gt(schema.sessions.expiresAt, now),
-      ),
-    )
-    .limit(1);
+    const rows = await db
+      .select({
+        sessionId: schema.sessions.id,
+        profileId: schema.profiles.id,
+        fullName: schema.profiles.fullName,
+        phone: schema.profiles.phone,
+        email: schema.profiles.email,
+        mustChangePassword: schema.profiles.mustChangePassword,
+        profileActive: schema.profiles.isActive,
+        centerId: schema.coachingCenters.id,
+        centerName: schema.coachingCenters.name,
+        centerSlug: schema.coachingCenters.slug,
+        role: schema.centerMembers.role,
+      })
+      .from(schema.sessions)
+      .innerJoin(
+        schema.profiles,
+        eq(schema.sessions.profileId, schema.profiles.id),
+      )
+      .leftJoin(
+        schema.centerMembers,
+        and(
+          eq(schema.centerMembers.profileId, schema.profiles.id),
+          eq(schema.centerMembers.isActive, true),
+        ),
+      )
+      .leftJoin(
+        schema.coachingCenters,
+        and(
+          eq(schema.centerMembers.centerId, schema.coachingCenters.id),
+          eq(schema.coachingCenters.isActive, true),
+          isNull(schema.coachingCenters.deletedAt),
+        ),
+      )
+      .where(
+        and(
+          eq(schema.sessions.tokenHash, tokenHash),
+          isNull(schema.sessions.revokedAt),
+          gt(schema.sessions.expiresAt, now),
+        ),
+      );
 
-  if (!sessionRow || !sessionRow.isActive) {
-    return null;
-  }
+    const first = rows[0];
+    if (!first || !first.profileActive) {
+      return null;
+    }
 
-  const membershipRows = await db
-    .select({
-      centerId: schema.coachingCenters.id,
-      centerName: schema.coachingCenters.name,
-      centerSlug: schema.coachingCenters.slug,
-      role: schema.centerMembers.role,
-    })
-    .from(schema.centerMembers)
-    .innerJoin(
-      schema.coachingCenters,
-      eq(schema.centerMembers.centerId, schema.coachingCenters.id),
-    )
-    .where(
-      and(
-        eq(schema.centerMembers.profileId, sessionRow.profileId),
-        eq(schema.centerMembers.isActive, true),
-        eq(schema.coachingCenters.isActive, true),
-        isNull(schema.coachingCenters.deletedAt),
-      ),
-    );
+    const memberships: AuthenticatedMembership[] = [];
+    for (const row of rows) {
+      if (row.centerId && row.centerName && row.centerSlug && row.role) {
+        memberships.push({
+          centerId: row.centerId,
+          centerName: row.centerName,
+          centerSlug: row.centerSlug,
+          role: row.role,
+        });
+      }
+    }
 
-  const memberships: AuthenticatedMembership[] = membershipRows.map((row) => ({
-    centerId: row.centerId,
-    centerName: row.centerName,
-    centerSlug: row.centerSlug,
-    role: row.role,
-  }));
-
-  return {
-    sessionId: sessionRow.sessionId,
-    profileId: sessionRow.profileId,
-    fullName: sessionRow.fullName,
-    phone: sessionRow.phone,
-    email: sessionRow.email,
-    mustChangePassword: sessionRow.mustChangePassword,
-    activeMembership: memberships[0] ?? null,
-    memberships,
-  };
-}
+    return {
+      sessionId: first.sessionId,
+      profileId: first.profileId,
+      fullName: first.fullName,
+      phone: first.phone,
+      email: first.email,
+      mustChangePassword: first.mustChangePassword,
+      activeMembership: memberships[0] ?? null,
+      memberships,
+    };
+  },
+);
 
 /**
  * Revokes the current session in PostgreSQL and clears the session cookie.
