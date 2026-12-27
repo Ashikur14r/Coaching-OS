@@ -181,3 +181,29 @@ export async function revokeInviteCodeAction(
 
   revalidatePath("/platform/invites");
 }
+
+/**
+ * Permanently deletes an UNUSED (available, revoked, or expired) invite code.
+ * Used invite codes are never deleted so onboarding history remains intact.
+ */
+export async function deleteInviteCodeAction(
+  formData: FormData,
+): Promise<void> {
+  const authorized = await isPlatformAdminSession();
+  if (!authorized) return;
+
+  const inviteId = String(formData.get("inviteId") ?? "");
+  if (!inviteId) return;
+
+  const db = getDb();
+  await db
+    .delete(schema.centerInvites)
+    .where(
+      and(
+        eq(schema.centerInvites.id, inviteId),
+        isNull(schema.centerInvites.usedAt),
+      ),
+    );
+
+  revalidatePath("/platform/invites");
+}

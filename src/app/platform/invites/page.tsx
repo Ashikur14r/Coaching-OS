@@ -1,6 +1,7 @@
 import { desc, eq } from "drizzle-orm";
-import { Ban, LogOut, ShieldCheck, Ticket } from "lucide-react";
+import { Ban, LogOut, ShieldCheck, Ticket, Trash2 } from "lucide-react";
 import {
+  deleteInviteCodeAction,
   isPlatformAdminSession,
   platformLogoutAction,
   revokeInviteCodeAction,
@@ -181,23 +182,45 @@ export default async function PlatformInvitesPage() {
                         </p>
                       </div>
 
-                      {isAvailable ? (
+                      {!isUsed ? (
                         <div className="flex flex-wrap items-center gap-2">
-                          <CopyInviteButton
-                            code={inv.code}
-                            signupUrl={signupUrl}
-                            note={inv.note}
-                          />
-                          <form action={revokeInviteCodeAction}>
+                          {isAvailable ? (
+                            <>
+                              <CopyInviteButton
+                                code={inv.code}
+                                signupUrl={signupUrl}
+                                note={inv.note}
+                              />
+                              <form action={revokeInviteCodeAction}>
+                                <input
+                                  type="hidden"
+                                  name="inviteId"
+                                  value={inv.id}
+                                />
+                                <Button
+                                  type="submit"
+                                  size="sm"
+                                  variant="ghost"
+                                  className="text-status-pending-fg hover:bg-status-pending-bg"
+                                >
+                                  <Ban className="h-4 w-4" aria-hidden="true" />
+                                  <span>বাতিল</span>
+                                </Button>
+                              </form>
+                            </>
+                          ) : null}
+
+                          <form action={deleteInviteCodeAction}>
                             <input type="hidden" name="inviteId" value={inv.id} />
                             <Button
                               type="submit"
                               size="sm"
                               variant="ghost"
                               className="text-status-absent-fg hover:bg-status-absent-bg"
+                              aria-label={`${inv.code} মুছুন`}
                             >
-                              <Ban className="h-4 w-4" aria-hidden="true" />
-                              <span>বাতিল</span>
+                              <Trash2 className="h-4 w-4" aria-hidden="true" />
+                              <span>মুছুন</span>
                             </Button>
                           </form>
                         </div>
