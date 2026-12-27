@@ -351,6 +351,7 @@ export function ExamsWorkspaceClient({
                     subjectName={activeSubject.subjectName}
                     maxMarks={activeSubject.maxMarks}
                     passMarks={activeSubject.passMarks}
+                    showBatchName={selectedExamDetail.exam.batchId === null}
                     students={selectedExamDetail.students.map((st) => {
                       const saved =
                         selectedExamDetail.resultsBySubjectAndStudent[
@@ -360,6 +361,7 @@ export function ExamsWorkspaceClient({
                         studentId: st.studentId,
                         fullName: st.fullName,
                         rollNumber: st.rollNumber,
+                        batchName: st.batchName,
                         initialMarks:
                           saved && saved.obtainedMarks !== null
                             ? formatCleanMarks(saved.obtainedMarks)

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -165,16 +165,23 @@ export function CreateGuardianForm({
 }: {
   students: StudentOption[];
 }) {
+  const formRef = useRef<HTMLFormElement>(null);
   const [state, action, isPending] = useActionState(
     createAndLinkGuardianAction,
     INITIAL,
   );
 
+  useEffect(() => {
+    if (state.success) {
+      formRef.current?.reset();
+    }
+  }, [state.success]);
+
   return (
     <div className="space-y-4">
       {state.createdLogin ? <CopyLoginCard info={state.createdLogin} /> : null}
 
-      <form action={action} className="space-y-4">
+      <form ref={formRef} action={action} className="space-y-4">
         {state.error ? (
           <div
             role="alert"

@@ -269,12 +269,14 @@ export default async function GuardianMonthlyReportPage({
                               ) : null}
                               {outcome === "absent" ? (
                                 <StatusBadge status="absent" />
-                              ) : outcome === "failed" ? (
+                              ) : sub.passMarks !== null &&
+                                outcome === "failed" ? (
                                 <StatusBadge
                                   status="pending"
                                   labelOverride="আরও চর্চা প্রয়োজন"
                                 />
-                              ) : outcome === "passed" ? (
+                              ) : sub.passMarks !== null &&
+                                outcome === "passed" ? (
                                 <StatusBadge
                                   status="present"
                                   labelOverride="উত্তীর্ণ"

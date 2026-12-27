@@ -21,7 +21,8 @@ import {
 } from "@/components/ui/card";
 import { summarizeAttendance } from "@/lib/attendance/rules";
 import { requireRole } from "@/lib/auth/guards";
-import { toBanglaDigits } from "@/lib/bangla";
+import { formatBanglaDate, toBanglaDigits } from "@/lib/bangla";
+import { formatCleanMarks } from "@/lib/exams/scoring";
 import {
   describeAttendanceInBangla,
   describeExamPerformanceInBangla,
@@ -202,7 +203,7 @@ export default async function GuardianDashboardPage({
                   <span>
                     {sub.isAbsent
                       ? "অনুপস্থিত"
-                      : `${toBanglaDigits(sub.obtainedMarks ?? "০")} / ${toBanglaDigits(sub.maxMarks)}`}
+                      : `${toBanglaDigits(formatCleanMarks(sub.obtainedMarks))} / ${toBanglaDigits(sub.maxMarks)}`}
                   </span>
                 </div>
               ))}
@@ -227,7 +228,8 @@ export default async function GuardianDashboardPage({
                   </p>
                   <p className="text-xs font-semibold text-muted-foreground">
                     — {item.teacherName}
-                    {item.examTitle ? ` (${item.examTitle})` : ""}
+                    {item.examTitle ? ` • ${item.examTitle}` : ""} •{" "}
+                    {formatBanglaDate(item.createdAt)}
                   </p>
                 </div>
               ))}

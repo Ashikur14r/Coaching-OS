@@ -11,7 +11,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/guards";
-import { formatBanglaIsoDate, toBanglaDigits } from "@/lib/bangla";
+import {
+  formatBanglaDate,
+  formatBanglaIsoDate,
+  toBanglaDigits,
+} from "@/lib/bangla";
 import { evaluateMarkOutcome, formatCleanMarks } from "@/lib/exams/scoring";
 import { describeExamPerformanceInBangla } from "@/lib/guardian/progress";
 import {
@@ -144,12 +148,12 @@ export default async function GuardianExamsPage({
                           ) : null}
                           {outcome === "absent" ? (
                             <StatusBadge status="absent" />
-                          ) : outcome === "failed" ? (
+                          ) : sub.passMarks !== null && outcome === "failed" ? (
                             <StatusBadge
                               status="pending"
                               labelOverride="আরও চর্চা প্রয়োজন"
                             />
-                          ) : outcome === "passed" ? (
+                          ) : sub.passMarks !== null && outcome === "passed" ? (
                             <StatusBadge status="present" labelOverride="উত্তীর্ণ" />
                           ) : null}
                         </div>
@@ -187,7 +191,8 @@ export default async function GuardianExamsPage({
                     </p>
                     <p className="text-xs font-semibold text-muted-foreground">
                       — {c.teacherName}
-                      {c.examTitle ? ` • ${c.examTitle}` : ""}
+                      {c.examTitle ? ` • ${c.examTitle}` : ""} •{" "}
+                      {formatBanglaDate(c.createdAt)}
                     </p>
                   </div>
                 ))}

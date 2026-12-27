@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { AlertCircle, UserPlus } from "lucide-react";
 import { createTeacherAction, type AdminActionState } from "@/actions/admin";
 import { CopyLoginCard } from "@/components/admin/copy-login-card";
@@ -11,16 +11,23 @@ import { Label } from "@/components/ui/label";
 const INITIAL: AdminActionState = {};
 
 export function CreateTeacherForm() {
+  const formRef = useRef<HTMLFormElement>(null);
   const [state, action, isPending] = useActionState(
     createTeacherAction,
     INITIAL,
   );
 
+  useEffect(() => {
+    if (state.success) {
+      formRef.current?.reset();
+    }
+  }, [state.success]);
+
   return (
     <div className="space-y-4">
       {state.createdLogin ? <CopyLoginCard info={state.createdLogin} /> : null}
 
-      <form action={action} className="space-y-4">
+      <form ref={formRef} action={action} className="space-y-4">
         {state.error ? (
           <div
             role="alert"

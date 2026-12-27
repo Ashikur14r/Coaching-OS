@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { AlertCircle, CheckCircle2, Plus, Save } from "lucide-react";
 import {
   createBatchAction,
@@ -108,10 +108,17 @@ export function CenterProfileForm({
 }
 
 export function CreateClassForm() {
+  const formRef = useRef<HTMLFormElement>(null);
   const [state, action, isPending] = useActionState(createClassAction, INITIAL);
 
+  useEffect(() => {
+    if (state.success) {
+      formRef.current?.reset();
+    }
+  }, [state.success]);
+
   return (
-    <form action={action} className="space-y-3">
+    <form ref={formRef} action={action} className="space-y-3">
       <ActionFeedback state={state} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="space-y-1.5 sm:col-span-2">
@@ -152,10 +159,17 @@ export function CreateBatchForm({
 }: {
   classes: Array<{ id: string; name: string }>;
 }) {
+  const formRef = useRef<HTMLFormElement>(null);
   const [state, action, isPending] = useActionState(createBatchAction, INITIAL);
 
+  useEffect(() => {
+    if (state.success) {
+      formRef.current?.reset();
+    }
+  }, [state.success]);
+
   return (
-    <form action={action} className="space-y-3">
+    <form ref={formRef} action={action} className="space-y-3">
       <ActionFeedback state={state} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">

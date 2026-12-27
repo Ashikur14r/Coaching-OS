@@ -282,13 +282,20 @@ export function TeacherCommentForm({
   }>;
   exams: Array<{ id: string; title: string }>;
 }) {
+  const formRef = useRef<HTMLFormElement>(null);
   const [state, action, isPending] = useActionState(
     createTeacherCommentAction,
     INITIAL,
   );
 
+  useEffect(() => {
+    if (state.success) {
+      formRef.current?.reset();
+    }
+  }, [state.success]);
+
   return (
-    <form action={action} className="space-y-4">
+    <form ref={formRef} action={action} className="space-y-4">
       <FeedbackBanner state={state} />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

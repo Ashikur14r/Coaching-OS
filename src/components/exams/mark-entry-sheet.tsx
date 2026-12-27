@@ -19,6 +19,7 @@ interface StudentMarkRow {
   studentId: string;
   fullName: string;
   rollNumber: string;
+  batchName?: string;
   initialMarks: string;
   initialAbsent: boolean;
 }
@@ -29,6 +30,7 @@ interface MarkEntrySheetProps {
   subjectName: string;
   maxMarks: number;
   passMarks: number | null;
+  showBatchName?: boolean;
   students: StudentMarkRow[];
 }
 
@@ -38,6 +40,7 @@ export function MarkEntrySheet({
   subjectName,
   maxMarks,
   passMarks,
+  showBatchName = false,
   students,
 }: MarkEntrySheetProps) {
   const [rows, setRows] = useState<
@@ -243,6 +246,11 @@ export function MarkEntrySheet({
                       <p className="truncate text-base font-bold text-foreground">
                         {st.fullName}
                       </p>
+                      {showBatchName && st.batchName ? (
+                        <p className="text-xs font-medium text-muted-foreground">
+                          ব্যাচ: {st.batchName}
+                        </p>
+                      ) : null}
                       {current.isAbsent ? (
                         <p className="text-xs font-semibold text-status-absent-fg">
                           পরীক্ষায় অনুপস্থিত
