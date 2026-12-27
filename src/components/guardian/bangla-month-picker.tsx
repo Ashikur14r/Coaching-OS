@@ -47,7 +47,7 @@ export function BanglaMonthPicker({
     <form
       method="GET"
       action={actionPath}
-      className="flex flex-wrap items-end gap-2.5"
+      className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-end"
     >
       {studentId ? (
         <input type="hidden" name="student" value={studentId} />
@@ -58,15 +58,15 @@ export function BanglaMonthPicker({
         value={`${selectedYear}-${selectedMonth}`}
       />
 
-      <div className="space-y-1.5">
+      <div className="space-y-1.5 flex-1 sm:flex-initial">
         <Label htmlFor="bn-month-select">{label}</Label>
-        <div className="flex gap-2">
+        <div className="grid grid-cols-[1fr_auto] gap-2 sm:flex">
           <select
             id="bn-month-select"
             aria-label="মাস"
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(e.target.value)}
-            className="flex min-h-12 rounded-xl border-2 border-input bg-card px-3.5 text-base font-semibold text-foreground focus-visible:border-primary focus-visible:outline-none"
+            className="flex min-h-12 w-full rounded-[14px] border border-black/[0.13] bg-card px-3.5 text-base font-semibold text-foreground"
           >
             {BANGLA_MONTH_OPTIONS.map((m) => (
               <option key={m.value} value={m.value}>
@@ -79,7 +79,7 @@ export function BanglaMonthPicker({
             aria-label="বছর"
             value={selectedYear}
             onChange={(e) => setSelectedYear(e.target.value)}
-            className="flex min-h-12 rounded-xl border-2 border-input bg-card px-3.5 text-base font-semibold text-foreground focus-visible:border-primary focus-visible:outline-none"
+            className="flex min-h-12 rounded-[14px] border border-black/[0.13] bg-card px-3.5 text-base font-semibold text-foreground"
           >
             {yearOptions.map((y) => (
               <option key={y} value={y}>
@@ -90,7 +90,7 @@ export function BanglaMonthPicker({
         </div>
       </div>
 
-      <Button type="submit" variant="secondary">
+      <Button type="submit" variant="secondary" className="w-full sm:w-auto">
         দেখুন
       </Button>
     </form>

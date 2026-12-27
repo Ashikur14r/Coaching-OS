@@ -60,34 +60,34 @@ export function StatCard({
   return (
     <Card
       className={cn(
-        "p-4 sm:p-5 transition-all duration-150 hover:shadow-[0_4px_18px_-6px_rgba(15,23,42,0.1)]",
+        "p-4 sm:p-5 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:shadow-[0_4px_20px_-10px_rgba(0,0,0,0.12)]",
         className,
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          <p className="text-xs sm:text-sm font-semibold text-muted-foreground">
+          <p className="text-xs sm:text-[13px] font-medium text-muted-foreground">
             {label}
           </p>
-          <p className="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums text-foreground">
+          <p className="text-2xl sm:text-[30px] font-bold tracking-[-0.025em] tabular-nums text-foreground leading-tight">
             {value}
           </p>
           {helperText ? (
-            <p className="text-xs sm:text-sm text-muted-foreground leading-snug">
+            <p className="text-xs text-muted-foreground leading-snug">
               {helperText}
             </p>
           ) : null}
         </div>
         <div
           className={cn(
-            "flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl ring-1 ring-inset",
+            "flex h-10 w-10 shrink-0 items-center justify-center rounded-full ring-1 ring-inset",
             iconBg,
             iconFg,
             ring,
           )}
           aria-hidden="true"
         >
-          <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
+          <Icon className="h-5 w-5" />
         </div>
       </div>
     </Card>

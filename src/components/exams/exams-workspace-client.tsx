@@ -16,6 +16,7 @@ import {
   softDeleteExaminationAction,
   toggleExamPublishAction,
 } from "@/actions/exams";
+import { ConfirmSubmitButton } from "@/components/design-system/confirm-submit-button";
 import { EmptyState } from "@/components/design-system/empty-state";
 import { StatusBadge } from "@/components/design-system/status-badge";
 import {
@@ -292,15 +293,15 @@ export function ExamsWorkspaceClient({
                           name="examinationId"
                           value={selectedExamDetail.exam.id}
                         />
-                        <Button
-                          type="submit"
+                        <ConfirmSubmitButton
+                          confirmMessage={`"${selectedExamDetail.exam.title}" পরীক্ষাটি মুছে ফেলতে চান?`}
                           size="sm"
                           variant="ghost"
                           className="text-status-absent-fg hover:bg-status-absent-bg"
                           aria-label={`${selectedExamDetail.exam.title} মুছুন`}
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </Button>
+                        </ConfirmSubmitButton>
                       </form>
                     ) : null}
                   </div>

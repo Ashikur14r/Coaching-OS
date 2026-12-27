@@ -107,21 +107,20 @@ export default async function GuardianMonthlyReportPage({
           extraQuery={{ month: month.yearMonth }}
         />
 
-        {/* Controls (hidden when printing) */}
+        {/* Month Picker (hidden when printing) */}
         <Card className="no-print">
-          <CardContent className="pt-5 flex flex-wrap items-end justify-between gap-3">
+          <CardContent className="pt-5">
             <BanglaMonthPicker
               actionPath="/guardian/reports"
               studentId={child.studentId}
               currentYearMonth={month.yearMonth}
               label="প্রতিবেদনের মাস"
             />
-            <PrintReportButton />
           </CardContent>
         </Card>
 
         {/* Printable Report Sheet */}
-        <article className="rounded-2xl border-2 border-border bg-card p-5 sm:p-8 space-y-6 shadow-xs">
+        <article className="rounded-[24px] border border-black/[0.08] bg-card p-5 sm:p-8 space-y-6 shadow-[0_1px_2px_rgba(0,0,0,0.03),0_12px_32px_-16px_rgba(0,0,0,0.08)]">
           {/* Formal Header with Coaching Center Contact Info */}
           <header className="border-b-2 border-border pb-4 text-center space-y-1.5">
             <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
@@ -367,6 +366,11 @@ export default async function GuardianMonthlyReportPage({
             <div className="border-t border-border pt-2">অভিভাবকের স্বাক্ষর</div>
           </footer>
         </article>
+
+        {/* Print / Save as PDF Action at Bottom (hidden when printing) */}
+        <div className="no-print flex justify-center sm:justify-end pt-1">
+          <PrintReportButton />
+        </div>
       </div>
     </AppShell>
   );

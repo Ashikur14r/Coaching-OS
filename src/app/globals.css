@@ -38,62 +38,66 @@
   --color-status-locked-fg: var(--status-locked-fg);
   --color-status-locked-border: var(--status-locked-border);
 
-  --font-sans: var(--font-noto-sans-bengali), "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
-  --radius-sm: calc(var(--radius) - 4px);
+  --font-sans: var(--font-noto-sans-bengali), "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 6px);
 }
 
 :root {
-  --radius: 0.875rem;
+  --radius: 1rem;
 
-  /* Warm Alabaster Paper & Deep Forest Ink — crafted for Bangladeshi academic warmth */
-  --background: #faf8f5;
-  --foreground: #161b1a;
+  /* Cool Ice-White & Royal Indigo — Stripe / Linear / Apple-caliber tonal grading */
+  --background: #f6f8fc;
+  --foreground: #111827;
 
   --card: #ffffff;
-  --card-foreground: #161b1a;
+  --card-foreground: #111827;
 
   --popover: #ffffff;
-  --popover-foreground: #161b1a;
+  --popover-foreground: #111827;
 
-  /* Deep Forest Ink — rich, calm, authoritative */
-  --primary: #0b4f4a;
+  /* Royal Indigo — modern, authoritative, trustworthy for EdTech */
+  --primary: #4338ca;
   --primary-foreground: #ffffff;
 
-  --secondary: #f2eee6;
-  --secondary-foreground: #1f2927;
+  --secondary: #eef1f7;
+  --secondary-foreground: #1e293b;
 
-  --muted: #f4f0e8;
-  --muted-foreground: #5c6562;
+  --muted: #f1f4f9;
+  --muted-foreground: #4b5563;
 
-  --accent: #e1f2ef;
-  --accent-foreground: #093f3b;
+  --accent: #eef2ff;
+  --accent-foreground: #3730a3;
 
-  --destructive: #c81e1e;
+  --destructive: #be123c;
   --destructive-foreground: #ffffff;
 
-  --border: #e7e2d9;
-  --input: #d5cfc4;
-  --ring: #0b4f4a;
+  --border: rgba(15, 23, 42, 0.08);
+  --input: rgba(15, 23, 42, 0.14);
+  --ring: #4338ca;
 
-  /* Semantic Status Tokens (always paired with icon + short Bangla label) */
-  --status-present-bg: #e3f5ea;
-  --status-present-fg: #136c3a;
-  --status-present-border: #9adab4;
+  /* Harmonious Semantic Status Tokens (Emerald / Rose / Amber — never neon) */
+  --status-present-bg: #ecfdf5;
+  --status-present-fg: #047857;
+  --status-present-border: #a7f3d0;
 
-  --status-absent-bg: #fde8e8;
-  --status-absent-fg: #b42318;
-  --status-absent-border: #f8b4b4;
+  --status-absent-bg: #fff1f2;
+  --status-absent-fg: #be123c;
+  --status-absent-border: #fecdd3;
 
-  --status-pending-bg: #fef3dc;
-  --status-pending-fg: #a15c07;
-  --status-pending-border: #f6d086;
+  --status-pending-bg: #fffbeb;
+  --status-pending-fg: #b45309;
+  --status-pending-border: #fde68a;
 
-  --status-locked-bg: #f0ede7;
-  --status-locked-fg: #525956;
-  --status-locked-border: #d8d3c9;
+  --status-locked-bg: #f1f4f9;
+  --status-locked-fg: #4b5563;
+  --status-locked-border: rgba(15, 23, 42, 0.1);
+
+  /* Emil Kowalski / Apple Fluid Easing Curves */
+  --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
@@ -109,22 +113,80 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    text-rendering: optimizeLegibility;
     line-height: 1.65;
   }
 
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.005em;
+  }
+
+  /* Consistent sleek Apple styling for native <select> across all forms */
+  select {
+    border-width: 1px !important;
+    border-color: rgba(0, 0, 0, 0.13);
+    border-radius: 14px;
+    transition:
+      border-color 150ms var(--ease-apple),
+      box-shadow 150ms var(--ease-apple);
+  }
+
+  select:hover {
+    border-color: rgba(0, 0, 0, 0.24);
+  }
+
+  select:focus-visible {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(67, 56, 202, 0.14);
+    outline: none;
+  }
+
   button,
-  [role="button"] {
+  [role="button"],
+  a {
     cursor: pointer;
   }
 }
 
-/* Subtle architectural notebook dot-grid for deep forest brand surfaces */
-.bg-forest-surface {
-  background-color: #092e2b;
-  background-image:
-    radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
-    radial-gradient(ellipse 90% 60% at 100% 0%, rgba(229, 169, 60, 0.14), transparent 60%);
-  background-size: 22px 22px, 100% 100%;
+/* Apple Vibrancy / Translucent Glass Material */
+.glass-bar {
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+.glass-sidebar {
+  background-color: rgba(246, 248, 252, 0.88);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+}
+
+/* Effortless Spring Press & Hover Utilities */
+.tactile {
+  transition:
+    transform 180ms var(--ease-apple),
+    box-shadow 220ms var(--ease-apple),
+    background-color 180ms var(--ease-apple),
+    border-color 180ms var(--ease-apple);
+}
+
+.tactile:active {
+  transform: scale(0.975);
+}
+
+/* Respect Reduced Motion strictly (Apple Accessibility Principle) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Print-friendly styles for Monthly Progress Reports */

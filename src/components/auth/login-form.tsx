@@ -86,7 +86,7 @@ export function LoginForm() {
           inputMode={method === "phone" ? "tel" : "email"}
           autoComplete={method === "phone" ? "tel" : "email"}
           placeholder={
-            method === "phone" ? "০১৭XXXXXXXX" : "example@email.com"
+            method === "phone" ? "01712-345678" : "example@email.com"
           }
           aria-invalid={Boolean(state.fieldErrors?.identifier)}
           required
@@ -142,16 +142,16 @@ export function LoginForm() {
         <span>লগইন করুন</span>
       </SubmitButton>
 
-      <p className="rounded-xl bg-secondary/60 px-3.5 py-2.5 text-center text-xs leading-relaxed text-muted-foreground">
+      <p className="rounded-2xl bg-secondary/70 px-3.5 py-2.5 text-center text-[13px] leading-relaxed text-muted-foreground">
         অভিভাবক ও শিক্ষকরা লগইন নম্বর ও পাসওয়ার্ড কোচিং সেন্টার থেকে সংগ্রহ
-        করুন। পাসওয়ার্ড ভুলে গেলে পরিচালকের সাথে যোগাযোগ করুন।
+        করুন।
       </p>
 
-      <div className="border-t border-border pt-4 text-center text-sm text-muted-foreground">
-        আপনি কি কোচিং সেন্টারের পরিচালক?{" "}
+      <div className="border-t border-border pt-3.5 text-center text-sm text-muted-foreground">
+        <span className="block">আপনি কি কোচিং সেন্টারের পরিচালক?</span>
         <Link
           href="/signup"
-          className="font-bold text-primary underline-offset-4 hover:underline"
+          className="mt-1 inline-block font-bold text-primary underline-offset-4 hover:underline"
         >
           নতুন কোচিং সেন্টার খুলুন
         </Link>

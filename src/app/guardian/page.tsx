@@ -10,7 +10,6 @@ import {
 import { ActionCard } from "@/components/design-system/action-card";
 import { EmptyState } from "@/components/design-system/empty-state";
 import { StatCard } from "@/components/design-system/stat-card";
-import { StatusBadge } from "@/components/design-system/status-badge";
 import { ChildSwitcher } from "@/components/guardian/child-switcher";
 import { AppShell } from "@/components/layout/app-shell";
 import {
@@ -119,21 +118,18 @@ export default async function GuardianDashboardPage({
           selectedStudentId={child.studentId}
         />
 
-        {/* Plain Bangla Progress Overview */}
-        <Card className="border-primary/20 bg-gradient-to-br from-card to-accent/25">
-          <CardHeader>
-            <StatusBadge
-              status="active"
-              labelOverride={`${currentMonth.banglaLabel} — পড়াশোনার অগ্রগতি`}
-            />
-            <CardTitle className="pt-1 text-2xl font-extrabold">
-              {child.fullName}-এর অগ্রগতি
-            </CardTitle>
-            <CardDescription className="text-base text-foreground/85 leading-relaxed">
-              {describeAttendanceInBangla(attSummary.present, attSummary.total)}
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        {/* Clean Apple-Style Progress Header */}
+        <header className="space-y-1.5 border-b border-black/[0.06] pb-4">
+          <p className="text-xs font-semibold text-primary">
+            {currentMonth.banglaLabel} — পড়াশোনার অগ্রগতি
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
+            {child.fullName}-এর অগ্রগতি
+          </h1>
+          <p className="text-[15px] text-muted-foreground leading-relaxed">
+            {describeAttendanceInBangla(attSummary.present, attSummary.total)}
+          </p>
+        </header>
 
         {/* Visual KPI Cards */}
         <section

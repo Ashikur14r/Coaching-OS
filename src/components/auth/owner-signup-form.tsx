@@ -56,12 +56,12 @@ export function OwnerSignupForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="centerName">কোচিং সেন্টার বা প্রাইভেট ব্যাচের নাম</Label>
+        <Label htmlFor="centerName">কোচিং বা প্রাইভেট ব্যাচের নাম *</Label>
         <Input
           id="centerName"
           name="centerName"
           type="text"
-          placeholder="যেমন: প্রতিভা কোচিং বা রহিম স্যার প্রাইভেট ব্যাচ"
+          placeholder="যেমন: প্রতিভা কোচিং সেন্টার"
           required
         />
         {state.fieldErrors?.centerName ? (
@@ -72,7 +72,7 @@ export function OwnerSignupForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="fullName">পরিচালকের পূর্ণ নাম</Label>
+        <Label htmlFor="fullName">পরিচালকের পূর্ণ নাম *</Label>
         <Input
           id="fullName"
           name="fullName"
@@ -89,14 +89,14 @@ export function OwnerSignupForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="phone">মোবাইল নম্বর</Label>
+        <Label htmlFor="phone">মোবাইল নম্বর *</Label>
         <Input
           id="phone"
           name="phone"
           type="tel"
           inputMode="tel"
           autoComplete="tel"
-          placeholder="০১৭XXXXXXXX"
+          placeholder="01712-345678"
           required
         />
         {state.fieldErrors?.phone ? (
@@ -123,7 +123,7 @@ export function OwnerSignupForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="password">পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</Label>
+        <Label htmlFor="password">পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর) *</Label>
         <div className="relative">
           <Input
             id="password"

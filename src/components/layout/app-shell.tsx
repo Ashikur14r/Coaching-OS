@@ -19,9 +19,9 @@ interface AppShellProps {
 }
 
 /**
- * Editorial mobile-first application shell for CoachingOS:
- * - Desktop: Deep Forest left sidebar rail + warm alabaster paper main canvas.
- * - Mobile: Crisp warm-paper top bar + frosted bottom navigation (max 5 large targets).
+ * Apple-caliber responsive shell:
+ * - Desktop: Light translucent macOS sidebar with crisp floating active pills.
+ * - Mobile: Frosted vibrancy top header + tactile iOS bottom tab bar.
  * - Print: Navigation chrome hides cleanly via `.no-print`.
  */
 export function AppShell({
@@ -41,31 +41,31 @@ export function AppShell({
 
   return (
     <div className="min-h-dvh bg-background text-foreground flex">
-      {/* Desktop Deep Forest Editorial Sidebar */}
+      {/* Desktop Light Translucent macOS Sidebar */}
       <aside
         aria-label="প্রধান মেনু"
-        className="no-print bg-forest-surface hidden md:flex md:w-68 md:shrink-0 md:flex-col justify-between sticky top-0 h-dvh text-[#f5f1e8] border-r border-black/10"
+        className="no-print glass-sidebar hidden md:flex md:w-64 md:shrink-0 md:flex-col justify-between sticky top-0 h-dvh border-r border-black/[0.06]"
       >
-        <div className="flex flex-col flex-1 overflow-y-auto px-4 py-6">
-          {/* Center Brand inside Sidebar */}
+        <div className="flex flex-col flex-1 overflow-y-auto px-3.5 py-5">
+          {/* Brand Header */}
           <Link
             href={`${roleRoot}${navQuerySuffix}`}
-            className="flex items-center gap-3 rounded-xl px-2 pb-6 mb-4 border-b border-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5a93c]"
+            className="tactile flex items-center gap-2.5 rounded-2xl px-2.5 py-2 mb-5 hover:bg-black/[0.04] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20"
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/12 text-[#f6d086] ring-1 ring-inset ring-white/20">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#4f46e5] to-[#3730a3] text-white shadow-[0_3px_10px_-2px_rgba(67,56,202,0.45)]">
               <GraduationCap className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 leading-tight">
-              <p className="truncate text-base font-extrabold tracking-tight text-white">
+              <p className="truncate text-[15px] font-bold tracking-[-0.015em] text-foreground">
                 {centerName}
               </p>
-              <p className="text-xs font-semibold text-[#b8d4cf]">
-                {ROLE_LABELS_BN[role]} প্যানেল
+              <p className="text-[11px] font-medium text-muted-foreground">
+                {ROLE_LABELS_BN[role]}
               </p>
             </div>
           </Link>
 
-          {/* Navigation Links */}
+          {/* Navigation Items */}
           <nav className="space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -80,22 +80,16 @@ export function AppShell({
                   href={`${item.href}${navQuerySuffix}`}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "relative flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-[15px] font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5a93c]",
+                    "tactile flex min-h-10 items-center gap-3 rounded-[12px] px-3 py-2 text-[14px] font-semibold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20",
                     isActive
-                      ? "bg-white/14 text-white ring-1 ring-inset ring-white/15"
-                      : "text-[#c8dfdb] hover:bg-white/8 hover:text-white",
+                      ? "bg-white text-foreground shadow-[0_1px_3px_rgba(0,0,0,0.07),0_1px_1px_rgba(0,0,0,0.03)] ring-1 ring-black/[0.04]"
+                      : "text-muted-foreground hover:bg-black/[0.04] hover:text-foreground",
                   )}
                 >
-                  {isActive ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-0 top-2.5 bottom-2.5 w-1 rounded-r-full bg-[#e5a93c]"
-                    />
-                  ) : null}
                   <Icon
                     className={cn(
-                      "h-5 w-5 shrink-0",
-                      isActive ? "text-[#f6d086]" : "text-[#95bbb4]",
+                      "h-[18px] w-[18px] shrink-0 transition-colors",
+                      isActive ? "text-primary" : "text-muted-foreground",
                     )}
                     aria-hidden="true"
                   />
@@ -106,17 +100,17 @@ export function AppShell({
           </nav>
         </div>
 
-        {/* Sidebar Footer: User Chip */}
-        <div className="border-t border-white/10 px-4 py-4">
-          <div className="flex items-center gap-2.5 rounded-xl bg-white/8 px-3 py-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e5a93c]/25 text-xs font-extrabold text-[#f6d086]">
+        {/* User Profile Footer */}
+        <div className="border-t border-black/[0.06] px-3.5 py-3.5">
+          <div className="flex items-center gap-2.5 rounded-2xl bg-white/75 px-3 py-2 ring-1 ring-black/[0.04]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
               {userInitial}
             </span>
             <div className="min-w-0 flex-1 leading-tight">
-              <p className="truncate text-sm font-bold text-white">
+              <p className="truncate text-[13px] font-semibold text-foreground">
                 {userName ?? ROLE_LABELS_BN[role]}
               </p>
-              <p className="text-[11px] font-medium text-[#95bbb4]">
+              <p className="text-[11px] text-muted-foreground">
                 কোচিংওএস • {ROLE_LABELS_BN[role]}
               </p>
             </div>
@@ -124,60 +118,55 @@ export function AppShell({
         </div>
       </aside>
 
-      {/* Right Column: Top Header + Main Content */}
+      {/* Right Column: Translucent Top Bar + Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Sticky Top Header */}
-        <header className="no-print sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
-          <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
-            {/* Mobile Brand (hidden on desktop since sidebar shows it) */}
+        <header className="no-print glass-bar sticky top-0 z-30 border-b border-black/[0.06]">
+          <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
+            {/* Mobile Brand */}
             <Link
               href={`${roleRoot}${navQuerySuffix}`}
-              className="flex md:hidden items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl"
+              className="tactile flex md:hidden items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#092e2b] text-[#f6d086]">
-                <GraduationCap className="h-5 w-5" aria-hidden="true" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#4f46e5] to-[#3730a3] text-white shadow-xs">
+                <GraduationCap className="h-4 w-4" aria-hidden="true" />
               </div>
               <div className="leading-tight">
-                <p className="text-base font-extrabold tracking-tight text-foreground max-w-44 truncate">
+                <p className="text-[15px] font-bold tracking-[-0.015em] text-foreground max-w-44 truncate">
                   {centerName}
                 </p>
-                <p className="text-[11px] font-semibold text-muted-foreground">
-                  {ROLE_LABELS_BN[role]} প্যানেল
+                <p className="text-[11px] font-medium text-muted-foreground">
+                  {ROLE_LABELS_BN[role]}
                 </p>
               </div>
             </Link>
 
-            {/* Desktop subtle context breadcrumb */}
-            <div className="hidden md:flex items-center gap-2 text-sm">
-              <span className="font-bold text-foreground">{centerName}</span>
-              <span className="text-muted-foreground/60">/</span>
-              <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold text-primary">
-                {ROLE_LABELS_BN[role]}
+            {/* Desktop subtle context */}
+            <div className="hidden md:flex items-center gap-2 text-[13px]">
+              <span className="font-semibold text-foreground">{centerName}</span>
+              <span className="text-black/20">/</span>
+              <span className="font-medium text-muted-foreground">
+                {ROLE_LABELS_BN[role]} প্যানেল
               </span>
             </div>
 
-            <div className="flex items-center gap-2.5">
-              <span className="md:hidden inline-flex items-center rounded-full bg-secondary px-2.5 py-1 text-xs font-bold text-primary">
-                {ROLE_LABELS_BN[role]}
-              </span>
+            <div className="flex items-center gap-2">
               {showLogout ? <LogoutButton /> : null}
             </div>
           </div>
         </header>
 
-        {/* Main Content */}
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-24 sm:px-6 md:py-8 md:pb-10">
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-24 sm:px-6 md:py-8 md:pb-12">
           {children}
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation */}
+      {/* Mobile Frosted iOS Tab Bar */}
       <nav
         aria-label="মোবাইল মেনু"
-        className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur-lg shadow-[0_-6px_24px_-8px_rgba(22,27,26,0.1)] pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="no-print glass-bar fixed inset-x-0 bottom-0 z-30 border-t border-black/[0.08] pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <ul
-          className="grid h-16 items-stretch"
+          className="grid h-[60px] items-stretch"
           style={{
             gridTemplateColumns: `repeat(${mobileNavItems.length}, minmax(0, 1fr))`,
           }}
@@ -195,22 +184,20 @@ export function AppShell({
                   href={`${item.href}${navQuerySuffix}`}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "flex flex-1 flex-col items-center justify-center gap-1 px-1 text-[11px] font-bold transition-colors",
+                    "flex flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-semibold transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-90",
                     isActive
                       ? "text-primary"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  <span
+                  <Icon
                     className={cn(
-                      "flex h-8 w-12 items-center justify-center rounded-full transition-all duration-150",
-                      isActive
-                        ? "bg-[#092e2b] text-[#f6d086] shadow-xs"
-                        : "",
+                      "h-[22px] w-[22px] transition-transform duration-150",
+                      isActive ? "scale-105" : "",
                     )}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
+                    strokeWidth={isActive ? 2.25 : 1.75}
+                    aria-hidden="true"
+                  />
                   <span className="truncate max-w-full">{item.label}</span>
                 </Link>
               </li>

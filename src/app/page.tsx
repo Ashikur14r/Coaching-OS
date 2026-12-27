@@ -2,12 +2,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   ArrowRight,
+  Award,
   Banknote,
-  Building2,
-  Check,
   CheckCircle2,
+  ClipboardCheck,
   GraduationCap,
-  LogIn,
+  ShieldCheck,
   XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,188 +22,170 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="min-h-dvh bg-background text-foreground flex flex-col">
-      {/* Editorial Top Bar */}
-      <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#092e2b] text-[#f5f1e8] shadow-xs">
-              <GraduationCap className="h-5 w-5" aria-hidden="true" />
+    <div className="min-h-dvh bg-white text-foreground flex flex-col">
+      {/* Translucent Apple Navigation Bar */}
+      <header className="glass-bar sticky top-0 z-30 border-b border-black/[0.06]">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
+          <Link href="/" className="tactile flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-gradient-to-br from-[#4f46e5] to-[#3730a3] text-white shadow-xs">
+              <GraduationCap className="h-4 w-4" aria-hidden="true" />
             </div>
-            <div className="leading-tight">
-              <span className="block text-lg font-extrabold tracking-tight text-foreground">
-                কোচিংওএস
-              </span>
-              <span className="hidden sm:block text-[11px] font-semibold text-muted-foreground">
-                সহজ বাংলা কোচিং ব্যবস্থাপনা
-              </span>
-            </div>
+            <span className="text-[16px] font-bold tracking-[-0.02em]">
+              কোচিংওএস
+            </span>
           </Link>
 
-          <div className="flex items-center gap-2.5">
-            <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" size="sm" className="min-h-9 px-3.5 text-[13px]">
               <Link href="/signup">নতুন সেন্টার</Link>
             </Button>
-            <Button asChild size="sm">
-              <Link href="/login">
-                <LogIn className="h-4 w-4" aria-hidden="true" />
-                <span>লগইন</span>
-              </Link>
+            <Button asChild size="sm" className="min-h-9 px-4 text-[13px]">
+              <Link href="/login">লগইন</Link>
             </Button>
           </div>
         </div>
       </header>
 
       <main className="flex-1">
-        {/* Asymmetrical Editorial Hero */}
-        <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16 lg:py-20">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Left Copy */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs sm:text-sm font-bold text-primary shadow-2xs">
-                <span className="h-2 w-2 rounded-full bg-[#d97706]" />
-                <span>ছোট কোচিং ও প্রাইভেট ব্যাচের জন্য তৈরি</span>
-              </div>
+        {/* Serene Centered Apple Hero */}
+        <section className="mx-auto max-w-4xl px-4 pt-14 pb-12 text-center sm:px-6 sm:pt-20 sm:pb-16">
+          <p className="inline-flex items-center gap-2 rounded-full bg-[#f5f5f7] px-3.5 py-1 text-xs font-semibold text-muted-foreground ring-1 ring-inset ring-black/[0.05]">
+            ছোট কোচিং সেন্টার ও প্রাইভেট ব্যাচের জন্য সহজ বাংলা অ্যাপ
+          </p>
 
-              <h1 className="text-3xl sm:text-5xl font-extrabold leading-[1.22] tracking-tight text-foreground">
-                খাতা-কলম ছাড়াই{" "}
-                <span className="relative inline-block text-primary">
-                  হাজিরা, ফল ও বেতন
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 bottom-1 -z-10 h-3 rounded-sm bg-[#f6d086]/65"
-                  />
-                </span>{" "}
-                — সরাসরি অভিভাবকের ফোনে
-              </h1>
+          <h1 className="mx-auto mt-5 max-w-3xl text-balance text-3xl sm:text-5xl font-bold leading-[1.26] text-foreground">
+            হাজিরা, পরীক্ষার ফল ও বেতন।
+            <span className="block text-muted-foreground font-semibold mt-1.5">
+              একদম সহজ, সবার ফোনে।
+            </span>
+          </h1>
 
-              <p className="max-w-xl text-base sm:text-lg text-muted-foreground leading-relaxed">
-                প্রতিদিন ১ মিনিটে ব্যাচের হাজিরা নিন, পরীক্ষার নম্বর দিন, মাসিক
-                বেতনের হিসাব রাখুন এবং প্রিন্টযোগ্য মাসিক অগ্রগতি প্রতিবেদন তৈরি
-                করুন—কোনো জটিল সফটওয়্যার ট্রেনিং ছাড়াই।
-              </p>
+          <p className="mx-auto mt-5 max-w-xl text-base sm:text-lg text-muted-foreground leading-relaxed">
+            খাতা-কলমের ঝামেলা ছাড়াই প্রতিদিন ১ মিনিটে ব্যাচের হাজিরা নিন, নম্বর ও
+            মাসিক বেতনের হিসাব রাখুন এবং সরাসরি অভিভাবকের সাথে শেয়ার করুন।
+          </p>
 
-              <div className="flex flex-col gap-3 pt-1 sm:flex-row">
-                <Button asChild size="lg" className="w-full sm:w-auto">
-                  <Link href="/login">
-                    <LogIn className="h-5 w-5" aria-hidden="true" />
-                    <span>অ্যাকাউন্টে লগইন করুন</span>
-                  </Link>
-                </Button>
-                <Button
-                  asChild
-                  variant="outline"
-                  size="lg"
-                  className="w-full sm:w-auto"
-                >
-                  <Link href="/signup">
-                    <Building2 className="h-5 w-5" aria-hidden="true" />
-                    <span>নতুন কোচিং সেন্টার খুলুন</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </Button>
-              </div>
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Button asChild size="lg" className="w-full sm:w-auto">
+              <Link href="/login">অ্যাকাউন্টে লগইন করুন</Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="w-full sm:w-auto"
+            >
+              <Link href="/signup">
+                <span>নতুন কোচিং সেন্টার খুলুন</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
+        </section>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-sm font-semibold text-foreground/80">
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-4 w-4 text-primary" aria-hidden="true" />
-                  ১০০% সহজ বাংলা ইন্টারফেস
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-4 w-4 text-primary" aria-hidden="true" />
-                  যেকোনো অ্যান্ড্রয়েড ফোনে দ্রুত চলে
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-4 w-4 text-primary" aria-hidden="true" />
-                  একক শিক্ষক ও কোচিং সেন্টার উভয়ের জন্য
-                </span>
-              </div>
-            </div>
-
-            {/* Right: Crafted Product Preview Board */}
-            <div className="lg:col-span-5">
-              <div className="bg-forest-surface relative rounded-3xl p-5 sm:p-6 shadow-[0_24px_48px_-20px_rgba(9,46,43,0.45)]">
-                {/* Preview Header */}
-                <div className="flex items-center justify-between text-[#f5f1e8] pb-4">
-                  <div>
-                    <p className="text-xs font-semibold text-[#b8d4cf]">
-                      আজকের ক্লাস • নবম শ্রেণি (সকাল ব্যাচ)
-                    </p>
-                    <p className="text-base font-extrabold">
-                      ১-ট্যাপ হাজিরা শিট
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-[#e5a93c]/20 px-3 py-1 text-xs font-bold text-[#f6d086] ring-1 ring-inset ring-[#e5a93c]/35">
-                    জমা সম্পন্ন ✓
-                  </span>
-                </div>
-
-                {/* Inner White Paper Attendance Preview */}
-                <div className="rounded-2xl bg-card p-3.5 space-y-2.5 shadow-sm">
-                  <div className="flex items-center justify-between rounded-xl border border-status-present-border bg-status-present-bg/40 px-3 py-2.5">
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-status-present-bg text-xs font-extrabold text-status-present-fg">
-                        ০১
-                      </span>
-                      <span className="text-sm font-bold text-foreground">
-                        তানভীর আহমেদ
-                      </span>
+        {/* Concentric Frosted Showcase Canvas */}
+        <section className="bg-[#f6f8fc] py-12 sm:py-16 border-y border-slate-900/[0.06]">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6">
+            <div className="rounded-[28px] border border-black/[0.06] bg-white/75 p-2.5 sm:p-3 shadow-[0_20px_60px_-24px_rgba(0,0,0,0.12)] backdrop-blur-xl">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+                {/* Attendance Sheet Mini-Window */}
+                <div className="md:col-span-7 rounded-[20px] border border-black/[0.05] bg-white p-5 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-medium text-muted-foreground">
+                        নবম শ্রেণি — সকাল ব্যাচ
+                      </p>
+                      <h2 className="text-base font-bold tracking-[-0.015em]">
+                        আজকের হাজিরা
+                      </h2>
                     </div>
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-status-present-fg">
-                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                      উপস্থিত
+                    <span className="rounded-full bg-status-present-bg px-3 py-1 text-xs font-semibold text-status-present-fg">
+                      জমা সম্পন্ন ✓
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between rounded-xl border border-status-absent-border bg-status-absent-bg/45 px-3 py-2.5">
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-status-absent-bg text-xs font-extrabold text-status-absent-fg">
-                        ০২
-                      </span>
-                      <span className="text-sm font-bold text-foreground">
-                        নুসরাত জাহান
+                  <div className="divide-y divide-black/[0.05] rounded-2xl border border-black/[0.05] bg-[#fbfbfd]">
+                    <div className="flex items-center justify-between px-3.5 py-3">
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs font-bold tabular-nums text-muted-foreground">
+                          ০১
+                        </span>
+                        <span className="text-sm font-semibold">
+                          তানভীর আহমেদ
+                        </span>
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-status-present-fg">
+                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                        উপস্থিত
                       </span>
                     </div>
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-status-absent-fg">
-                      <XCircle className="h-4 w-4" aria-hidden="true" />
-                      অনুপস্থিত
-                    </span>
-                  </div>
 
-                  <div className="flex items-center justify-between rounded-xl border border-status-present-border bg-status-present-bg/40 px-3 py-2.5">
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-status-present-bg text-xs font-extrabold text-status-present-fg">
-                        ০৩
-                      </span>
-                      <span className="text-sm font-bold text-foreground">
-                        রাফিদুল ইসলাম
+                    <div className="flex items-center justify-between px-3.5 py-3">
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs font-bold tabular-nums text-muted-foreground">
+                          ০২
+                        </span>
+                        <span className="text-sm font-semibold">
+                          নুসরাত জাহান
+                        </span>
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-status-absent-fg">
+                        <XCircle className="h-4 w-4" aria-hidden="true" />
+                        অনুপস্থিত
                       </span>
                     </div>
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-status-present-fg">
-                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                      উপস্থিত
-                    </span>
+
+                    <div className="flex items-center justify-between px-3.5 py-3">
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs font-bold tabular-nums text-muted-foreground">
+                          ০৩
+                        </span>
+                        <span className="text-sm font-semibold">
+                          রাফিদুল ইসলাম
+                        </span>
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-status-present-fg">
+                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                        উপস্থিত
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                {/* Bottom Floating Fee & Report Strip */}
-                <div className="mt-3.5 grid grid-cols-2 gap-2.5">
-                  <div className="rounded-xl bg-white/10 px-3.5 py-2.5 text-[#f5f1e8] backdrop-blur-xs ring-1 ring-inset ring-white/15">
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#b8d4cf]">
-                      <Banknote className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>মাসিক বেতন</span>
+                {/* Right Stacked Bento Tiles */}
+                <div className="md:col-span-5 flex flex-col gap-3">
+                  <div className="flex-1 rounded-[20px] border border-black/[0.05] bg-white p-5 flex flex-col justify-between">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-muted-foreground">
+                        মাসিক বেতন • ডিসেম্বর
+                      </span>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-primary">
+                        <Banknote className="h-4 w-4" aria-hidden="true" />
+                      </span>
                     </div>
-                    <p className="mt-0.5 text-sm font-extrabold">
-                      ৳১,০০০ • পরিশোধিত ✓
-                    </p>
+                    <div className="mt-4">
+                      <p className="text-3xl font-extrabold tracking-[-0.03em] tabular-nums">
+                        ৳৪২,৫০০
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        ৪২ জন পরিশোধিত • ৩ জন বাকি আছে
+                      </p>
+                    </div>
                   </div>
-                  <div className="rounded-xl bg-white/10 px-3.5 py-2.5 text-[#f5f1e8] backdrop-blur-xs ring-1 ring-inset ring-white/15">
-                    <p className="text-[11px] font-semibold text-[#b8d4cf]">
-                      অভিভাবক রিপোর্ট
+
+                  <div className="flex-1 rounded-[20px] border border-black/[0.05] bg-white p-5 flex flex-col justify-between">
+                    <p className="text-xs font-medium text-muted-foreground">
+                      অভিভাবক প্রতিবেদন
                     </p>
-                    <p className="mt-0.5 text-sm font-extrabold">
-                      মাসিক PDF প্রিন্ট রেডি
-                    </p>
+                    <div className="mt-3 space-y-1">
+                      <p className="text-base font-bold tracking-[-0.015em]">
+                        প্রিন্টযোগ্য মাসিক রিপোর্ট
+                      </p>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        প্রতি মাসের উপস্থিতি, পরীক্ষার নম্বর, শিক্ষকের মন্তব্য ও
+                        বেতনের অবস্থা এক পাতায়।
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -211,81 +193,26 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Editorial 3-Step Strip */}
-        <section className="border-y border-border bg-card">
-          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-2">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-primary">
-                  শুরু করতে লাগে মাত্র ৫ মিনিট
-                </p>
-                <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-foreground">
-                  কীভাবে আপনার কোচিং ডিজিটাল করবেন
-                </h2>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-border">
-              <div className="md:pr-8 space-y-2">
-                <span className="text-3xl font-extrabold text-primary/30 tabular-nums">
-                  ০১
-                </span>
-                <h3 className="text-lg font-extrabold text-foreground">
-                  ব্যাচ ও শিক্ষার্থী যুক্ত করুন
-                </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  শ্রেণি, ব্যাচ, সময় এবং শিক্ষার্থীর রোল ও মাসিক বেতন একবার সেট
-                  করে নিন।
-                </p>
-              </div>
-
-              <div className="md:px-8 space-y-2">
-                <span className="text-3xl font-extrabold text-primary/30 tabular-nums">
-                  ০২
-                </span>
-                <h3 className="text-lg font-extrabold text-foreground">
-                  প্রতিদিন ১ ট্যাপে হাজিরা ও নম্বর দিন
-                </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  সবাই ডিফল্ট উপস্থিত থাকে—শুধু অনুপস্থিত শিক্ষার্থীর নামে ট্যাপ
-                  করলেই কাজ শেষ।
-                </p>
-              </div>
-
-              <div className="md:pl-8 space-y-2">
-                <span className="text-3xl font-extrabold text-primary/30 tabular-nums">
-                  ০৩
-                </span>
-                <h3 className="text-lg font-extrabold text-foreground">
-                  অভিভাবক নিজেই সব দেখবেন
-                </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  মোবাইল নম্বর দিয়ে ঢুকে অভিভাবক সন্তানের হাজিরা, পরীক্ষার ফল,
-                  বেতন ও মাসিক রিপোর্ট দেখবেন।
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Three Roles with Distinct Left-Accent Editorial Cards */}
+        {/* Quiet 3-Column Role Bento */}
         <section
           aria-label="ব্যবহারকারীর ভূমিকা"
-          className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 space-y-6"
+          className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20 space-y-8"
         >
-          <div className="max-w-xl space-y-1">
-            <h2 className="text-2xl font-extrabold tracking-tight text-foreground">
-              তিনজনের জন্য তিন রকম সহজ প্যানেল
+          <div className="text-center max-w-xl mx-auto space-y-2">
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.025em]">
+              সবার জন্য আলাদা, পরিষ্কার প্যানেল
             </h2>
-            <p className="text-sm text-muted-foreground">
-              যার যেটুকু দরকার ঠিক সেটুকুই—কোনো অপ্রয়োজনীয় বাটন বা জটিলতা নেই।
+            <p className="text-sm sm:text-base text-muted-foreground">
+              যার যেটুকু প্রয়োজন ঠিক সেটুকুই—কোনো অপ্রয়োজনীয় জটিলতা নেই।
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-2xl border border-border border-l-4 border-l-primary bg-card p-6 shadow-2xs space-y-2">
-              <p className="text-xs font-bold text-primary">সেন্টার পরিচালনা</p>
-              <h3 className="text-xl font-extrabold text-foreground">
+            <div className="rounded-[24px] bg-[#f5f5f7] p-6 space-y-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary shadow-2xs ring-1 ring-black/[0.04]">
+                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="text-lg font-bold tracking-[-0.015em]">
                 {ROLE_LABELS_BN.admin}
               </h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
@@ -293,11 +220,11 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-border border-l-4 border-l-status-present-fg bg-card p-6 shadow-2xs space-y-2">
-              <p className="text-xs font-bold text-status-present-fg">
-                দৈনিক ক্লাস ও পরীক্ষা
-              </p>
-              <h3 className="text-xl font-extrabold text-foreground">
+            <div className="rounded-[24px] bg-[#f5f5f7] p-6 space-y-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-status-present-fg shadow-2xs ring-1 ring-black/[0.04]">
+                <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="text-lg font-bold tracking-[-0.015em]">
                 {ROLE_LABELS_BN.teacher}
               </h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
@@ -305,11 +232,11 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-border border-l-4 border-l-[#d97706] bg-card p-6 shadow-2xs space-y-2">
-              <p className="text-xs font-bold text-status-pending-fg">
-                সন্তানের অগ্রগতি
-              </p>
-              <h3 className="text-xl font-extrabold text-foreground">
+            <div className="rounded-[24px] bg-[#f5f5f7] p-6 space-y-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-status-pending-fg shadow-2xs ring-1 ring-black/[0.04]">
+                <Award className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="text-lg font-bold tracking-[-0.015em]">
                 {ROLE_LABELS_BN.guardian}
               </h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
@@ -320,9 +247,9 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-border bg-card/70 py-6 text-center text-xs font-medium text-muted-foreground">
-        <div className="mx-auto max-w-6xl px-4">
-          কোচিংওএস — বাংলাদেশের কোচিং সেন্টার ও প্রাইভেট শিক্ষকদের জন্য তৈরি
+      <footer className="border-t border-black/[0.06] bg-[#f6f8fc] py-6 text-center text-xs text-muted-foreground">
+        <div className="mx-auto max-w-5xl px-4 text-balance">
+          কোচিংওএস — কোচিং সেন্টার ও প্রাইভেট শিক্ষকদের সহজ বাংলা অ্যাপ
         </div>
       </footer>
     </div>

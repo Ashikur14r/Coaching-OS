@@ -175,7 +175,7 @@ export default async function AdminDashboardPage() {
               description="নতুন শিক্ষক যুক্ত করুন, লগইন তথ্য কপি করুন এবং ব্যাচ নির্ধারণ করুন"
               icon={UserCheck}
               badgeText={`${toBanglaDigits(stats.activeTeachers)} জন`}
-              accent="present"
+              accent="primary"
             />
             <ActionCard
               href="/admin/students"
@@ -191,7 +191,7 @@ export default async function AdminDashboardPage() {
               description="অভিভাবক অ্যাকাউন্ট তৈরি করুন এবং এক বা একাধিক সন্তানের সাথে যুক্ত করুন"
               icon={HeartHandshake}
               badgeText={`${toBanglaDigits(stats.totalGuardians)} জন`}
-              accent="pending"
+              accent="primary"
             />
           </div>
 

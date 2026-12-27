@@ -82,7 +82,7 @@ function FeeStudentCard({
 
   if (student.status === "paid") {
     return (
-      <div className="rounded-2xl border-2 border-status-present-border bg-status-present-bg/25 p-4 space-y-2.5">
+      <div className="rounded-[20px] border border-status-present-border/80 bg-status-present-bg/30 p-4 space-y-2.5 transition-all">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-status-present-bg text-sm font-extrabold text-status-present-fg">
@@ -133,7 +133,7 @@ function FeeStudentCard({
   }
 
   return (
-    <div className="rounded-2xl border-2 border-border bg-card p-4 space-y-3">
+    <div className="rounded-[20px] border border-black/[0.06] bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-extrabold text-foreground">
@@ -336,22 +336,22 @@ export function FeeSheet({
           </div>
         </div>
 
-        {/* Status Filter Pills */}
+        {/* iOS Segmented Status Filter */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <div
             role="tablist"
             aria-label="বেতনের অবস্থা"
-            className="flex flex-wrap gap-2"
+            className="inline-flex flex-wrap gap-1 rounded-full bg-[#ebebef] p-1"
           >
             <button
               type="button"
               role="tab"
               aria-selected={statusFilter === "all"}
               onClick={() => setStatusFilter("all")}
-              className={`min-h-10 rounded-full px-4 text-sm font-bold transition-colors ${
+              className={`tactile min-h-9 rounded-full px-4 text-sm font-semibold ${
                 statusFilter === "all"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-secondary text-foreground hover:bg-secondary/80"
+                  ? "bg-white text-foreground shadow-[0_1px_3px_rgba(0,0,0,0.08)]"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               সব ({toBanglaDigits(counts.total)})
@@ -361,10 +361,10 @@ export function FeeSheet({
               role="tab"
               aria-selected={statusFilter === "due"}
               onClick={() => setStatusFilter("due")}
-              className={`min-h-10 rounded-full px-4 text-sm font-bold transition-colors ${
+              className={`tactile min-h-9 rounded-full px-4 text-sm font-semibold ${
                 statusFilter === "due"
-                  ? "bg-status-pending-fg text-white"
-                  : "bg-status-pending-bg text-status-pending-fg hover:opacity-90"
+                  ? "bg-white text-status-pending-fg shadow-[0_1px_3px_rgba(0,0,0,0.08)]"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               বাকি আছে ({toBanglaDigits(counts.due)})
@@ -374,10 +374,10 @@ export function FeeSheet({
               role="tab"
               aria-selected={statusFilter === "paid"}
               onClick={() => setStatusFilter("paid")}
-              className={`min-h-10 rounded-full px-4 text-sm font-bold transition-colors ${
+              className={`tactile min-h-9 rounded-full px-4 text-sm font-semibold ${
                 statusFilter === "paid"
-                  ? "bg-status-present-fg text-white"
-                  : "bg-status-present-bg text-status-present-fg hover:opacity-90"
+                  ? "bg-white text-status-present-fg shadow-[0_1px_3px_rgba(0,0,0,0.08)]"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               পরিশোধিত ({toBanglaDigits(counts.paid)})

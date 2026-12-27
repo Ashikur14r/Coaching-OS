@@ -486,10 +486,10 @@ export function AttendanceSheet({
 
       {/* 2-Step Confirmation Summary Card OR Sticky Submit Bar */}
       {confirming ? (
-        <Card className="sticky bottom-20 z-20 border-2 border-primary bg-card shadow-lg md:bottom-4">
+        <Card className="sticky bottom-[72px] z-20 max-h-[75dvh] overflow-y-auto border-primary/40 bg-card shadow-[0_16px_48px_-12px_rgba(0,0,0,0.2)] md:bottom-4">
           <CardContent className="pt-5 space-y-3.5">
             <div className="space-y-1">
-              <p className="text-base font-extrabold text-foreground">
+              <p className="text-base font-bold text-foreground">
                 জমা দেওয়ার আগে একবার মিলিয়ে নিন
               </p>
               <p className="text-sm text-muted-foreground">
@@ -500,20 +500,20 @@ export function AttendanceSheet({
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 rounded-xl bg-secondary/50 p-3 text-center text-sm">
+            <div className="grid grid-cols-3 gap-2 rounded-2xl bg-secondary/60 p-3 text-center text-sm">
               <div>
                 <p className="text-xs text-muted-foreground">মোট</p>
-                <p className="font-extrabold">{toBanglaDigits(summary.total)}</p>
+                <p className="font-bold tabular-nums">{toBanglaDigits(summary.total)}</p>
               </div>
               <div>
                 <p className="text-xs text-status-present-fg">উপস্থিত</p>
-                <p className="font-extrabold text-status-present-fg">
+                <p className="font-bold tabular-nums text-status-present-fg">
                   {toBanglaDigits(summary.present)}
                 </p>
               </div>
               <div>
                 <p className="text-xs text-status-absent-fg">অনুপস্থিত</p>
-                <p className="font-extrabold text-status-absent-fg">
+                <p className="font-bold tabular-nums text-status-absent-fg">
                   {toBanglaDigits(summary.absent)}
                 </p>
               </div>
@@ -543,10 +543,10 @@ export function AttendanceSheet({
               <SubmitButton
                 isPending={isPending}
                 pendingLabel={
-                  isSubmitted ? "সংশোধন সংরক্ষণ হচ্ছে..." : "হাজিরা জমা হচ্ছে..."
+                  isSubmitted ? "সংরক্ষণ হচ্ছে..." : "হাজিরা জমা হচ্ছে..."
                 }
                 size="lg"
-                className="flex-1"
+                className="w-full sm:flex-1"
               >
                 {isSubmitted ? (
                   <>
@@ -567,6 +567,7 @@ export function AttendanceSheet({
                 size="lg"
                 disabled={isPending}
                 onClick={() => setConfirming(false)}
+                className="w-full sm:w-auto"
               >
                 <ArrowLeft className="h-5 w-5" aria-hidden="true" />
                 <span>ফিরে যান</span>
@@ -575,27 +576,27 @@ export function AttendanceSheet({
           </CardContent>
         </Card>
       ) : (
-        <div className="sticky bottom-20 z-20 rounded-2xl border border-border bg-card/95 p-3 shadow-md backdrop-blur md:bottom-4">
+        <div className="glass-bar sticky bottom-[72px] z-20 rounded-[22px] border border-black/[0.08] p-2.5 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.16)] md:bottom-4">
           <Button
             type="button"
             size="lg"
-            className="w-full"
+            className="w-full whitespace-normal text-center leading-snug"
             onClick={() => setConfirming(true)}
           >
             {isSubmitted ? (
               <>
                 <Save className="h-5 w-5" aria-hidden="true" />
                 <span>
-                  সংশোধন যাচাই ও সংরক্ষণ করুন ({toBanglaDigits(summary.present)}{" "}
-                  উপস্থিত, {toBanglaDigits(summary.absent)} অনুপস্থিত)
+                  সংশোধন যাচাই করুন ({toBanglaDigits(summary.present)}✓ •{" "}
+                  {toBanglaDigits(summary.absent)}✗)
                 </span>
               </>
             ) : (
               <>
                 <Send className="h-5 w-5" aria-hidden="true" />
                 <span>
-                  হাজিরা যাচাই ও জমা দিন ({toBanglaDigits(summary.present)}{" "}
-                  উপস্থিত, {toBanglaDigits(summary.absent)} অনুপস্থিত)
+                  হাজিরা জমা দিন ({toBanglaDigits(summary.present)}✓ •{" "}
+                  {toBanglaDigits(summary.absent)}✗)
                 </span>
               </>
             )}

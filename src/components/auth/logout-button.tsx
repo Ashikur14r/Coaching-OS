@@ -20,7 +20,7 @@ export function LogoutButton() {
         });
       }}
       aria-label="লগআউট"
-      className="min-h-10 gap-1.5 px-3"
+      className="min-h-9 gap-1.5 px-3 text-xs sm:text-sm"
     >
       {isPending ? (
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

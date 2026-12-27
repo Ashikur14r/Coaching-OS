@@ -4,27 +4,27 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-base font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-[15px] font-semibold transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25 disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 active:scale-[0.97]",
   {
     variants: {
       variant: {
         default:
-          "bg-[#0b4f4a] text-primary-foreground shadow-[0_2px_8px_-2px_rgba(11,79,74,0.45)] hover:bg-[#093f3b] active:scale-[0.98]",
+          "bg-gradient-to-b from-[#4f46e5] to-[#4338ca] text-primary-foreground shadow-[0_2px_10px_-2px_rgba(67,56,202,0.45)] hover:from-[#4338ca] hover:to-[#3730a3] hover:shadow-[0_4px_16px_-2px_rgba(67,56,202,0.48)]",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90 active:scale-[0.98]",
+          "bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90",
         outline:
-          "border border-border bg-card text-foreground shadow-2xs hover:border-primary/40 hover:bg-secondary/70 active:scale-[0.98]",
+          "border border-black/[0.1] bg-card text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:bg-secondary/70",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80 active:scale-[0.98]",
-        ghost: "text-foreground hover:bg-secondary/80",
+          "bg-secondary text-secondary-foreground hover:bg-[#e3e3e8]",
+        ghost: "text-foreground hover:bg-black/[0.05]",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
         /* Minimum 48px tap height on mobile for easy thumb reach */
-        default: "min-h-12 px-5 py-3",
-        sm: "min-h-10 rounded-lg px-3.5 py-2 text-sm",
-        lg: "min-h-14 rounded-2xl px-7 py-3.5 text-lg",
-        icon: "h-12 w-12",
+        default: "min-h-12 px-6 py-2.5",
+        sm: "min-h-10 px-4 py-2 text-sm",
+        lg: "min-h-13 px-7 py-3 text-base",
+        icon: "h-11 w-11",
       },
     },
     defaultVariants: {
