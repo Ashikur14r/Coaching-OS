@@ -19,10 +19,10 @@ interface AppShellProps {
 }
 
 /**
- * Mobile-first application shell for CoachingOS.
- * - Mobile: clean top bar + large bottom navigation bar (max 5 items, icon + short Bangla label).
- * - Desktop: clean top bar + fixed left sidebar navigation.
- * - Print: navigation chrome hides automatically via `.no-print`.
+ * Editorial mobile-first application shell for CoachingOS:
+ * - Desktop: Deep Forest left sidebar rail + warm alabaster paper main canvas.
+ * - Mobile: Crisp warm-paper top bar + frosted bottom navigation (max 5 large targets).
+ * - Print: Navigation chrome hides cleanly via `.no-print`.
  */
 export function AppShell({
   children,
@@ -36,58 +36,37 @@ export function AppShell({
   const navItems = ROLE_NAV_ITEMS[role];
   const mobileNavItems = navItems.filter((item) => item.mobileVisible !== false);
   const roleRoot = `/${role}`;
-
-  const userInitial = userName?.trim().charAt(0) || ROLE_LABELS_BN[role].charAt(0);
+  const userInitial =
+    userName?.trim().charAt(0) || ROLE_LABELS_BN[role].charAt(0);
 
   return (
-    <div className="min-h-dvh bg-background text-foreground flex flex-col">
-      {/* Sticky Top Header */}
-      <header className="no-print sticky top-0 z-30 border-b border-border/75 bg-card/85 backdrop-blur-md shadow-[0_1px_12px_-4px_rgba(15,23,42,0.06)]">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <div className="min-h-dvh bg-background text-foreground flex">
+      {/* Desktop Deep Forest Editorial Sidebar */}
+      <aside
+        aria-label="প্রধান মেনু"
+        className="no-print bg-forest-surface hidden md:flex md:w-68 md:shrink-0 md:flex-col justify-between sticky top-0 h-dvh text-[#f5f1e8] border-r border-black/10"
+      >
+        <div className="flex flex-col flex-1 overflow-y-auto px-4 py-6">
+          {/* Center Brand inside Sidebar */}
           <Link
             href={`${roleRoot}${navQuerySuffix}`}
-            className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl group"
+            className="flex items-center gap-3 rounded-xl px-2 pb-6 mb-4 border-b border-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5a93c]"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#128a80] to-[#0b5d56] text-primary-foreground shadow-[0_4px_12px_-3px_rgba(15,118,110,0.45)] transition-transform duration-150 group-hover:scale-105">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/12 text-[#f6d086] ring-1 ring-inset ring-white/20">
               <GraduationCap className="h-5 w-5" aria-hidden="true" />
             </div>
-            <div className="leading-tight">
-              <p className="text-base sm:text-lg font-extrabold tracking-tight text-foreground">
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-base font-extrabold tracking-tight text-white">
                 {centerName}
               </p>
-              <p className="text-xs font-semibold text-muted-foreground">
+              <p className="text-xs font-semibold text-[#b8d4cf]">
                 {ROLE_LABELS_BN[role]} প্যানেল
               </p>
             </div>
           </Link>
 
-          <div className="flex items-center gap-2.5">
-            {userName ? (
-              <div className="hidden sm:flex items-center gap-2 rounded-full border border-border/80 bg-secondary/50 py-1 pl-1.5 pr-3">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/12 text-xs font-extrabold text-primary">
-                  {userInitial}
-                </span>
-                <span className="text-sm font-semibold text-foreground max-w-36 truncate">
-                  {userName}
-                </span>
-              </div>
-            ) : null}
-            <span className="inline-flex items-center rounded-full bg-accent px-3 py-1 text-xs sm:text-sm font-bold text-accent-foreground ring-1 ring-inset ring-primary/15">
-              {ROLE_LABELS_BN[role]}
-            </span>
-            {showLogout ? <LogoutButton /> : null}
-          </div>
-        </div>
-      </header>
-
-      {/* Body Wrapper */}
-      <div className="mx-auto flex w-full max-w-6xl flex-1">
-        {/* Desktop Sidebar */}
-        <aside
-          aria-label="প্রধান মেনু"
-          className="no-print hidden md:flex md:w-64 md:shrink-0 md:flex-col justify-between border-r border-border/75 bg-card/65 backdrop-blur-xs px-3.5 py-5"
-        >
-          <nav className="space-y-1.5">
+          {/* Navigation Links */}
+          <nav className="space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive =
@@ -101,27 +80,93 @@ export function AppShell({
                   href={`${item.href}${navQuerySuffix}`}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "flex min-h-12 items-center gap-3 rounded-xl px-4 py-2.5 text-[15px] font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "relative flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-[15px] font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5a93c]",
                     isActive
-                      ? "bg-gradient-to-r from-[#0f766e] to-[#118279] text-primary-foreground shadow-[0_4px_14px_-3px_rgba(15,118,110,0.45)]"
-                      : "text-foreground/85 hover:bg-secondary/90 hover:text-foreground",
+                      ? "bg-white/14 text-white ring-1 ring-inset ring-white/15"
+                      : "text-[#c8dfdb] hover:bg-white/8 hover:text-white",
                   )}
                 >
-                  <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  {isActive ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-2.5 bottom-2.5 w-1 rounded-r-full bg-[#e5a93c]"
+                    />
+                  ) : null}
+                  <Icon
+                    className={cn(
+                      "h-5 w-5 shrink-0",
+                      isActive ? "text-[#f6d086]" : "text-[#95bbb4]",
+                    )}
+                    aria-hidden="true"
+                  />
                   <span>{item.label}</span>
                 </Link>
               );
             })}
           </nav>
+        </div>
 
-          <div className="mt-6 rounded-xl border border-border/70 bg-secondary/40 px-3.5 py-2.5 text-xs text-muted-foreground">
-            <p className="font-bold text-foreground/80">কোচিংওএস</p>
-            <p className="mt-0.5">সহজ বাংলা কোচিং ব্যবস্থাপনা</p>
+        {/* Sidebar Footer: User Chip */}
+        <div className="border-t border-white/10 px-4 py-4">
+          <div className="flex items-center gap-2.5 rounded-xl bg-white/8 px-3 py-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e5a93c]/25 text-xs font-extrabold text-[#f6d086]">
+              {userInitial}
+            </span>
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="truncate text-sm font-bold text-white">
+                {userName ?? ROLE_LABELS_BN[role]}
+              </p>
+              <p className="text-[11px] font-medium text-[#95bbb4]">
+                কোচিংওএস • {ROLE_LABELS_BN[role]}
+              </p>
+            </div>
           </div>
-        </aside>
+        </div>
+      </aside>
+
+      {/* Right Column: Top Header + Main Content */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Sticky Top Header */}
+        <header className="no-print sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
+          <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+            {/* Mobile Brand (hidden on desktop since sidebar shows it) */}
+            <Link
+              href={`${roleRoot}${navQuerySuffix}`}
+              className="flex md:hidden items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl"
+            >
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#092e2b] text-[#f6d086]">
+                <GraduationCap className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="leading-tight">
+                <p className="text-base font-extrabold tracking-tight text-foreground max-w-44 truncate">
+                  {centerName}
+                </p>
+                <p className="text-[11px] font-semibold text-muted-foreground">
+                  {ROLE_LABELS_BN[role]} প্যানেল
+                </p>
+              </div>
+            </Link>
+
+            {/* Desktop subtle context breadcrumb */}
+            <div className="hidden md:flex items-center gap-2 text-sm">
+              <span className="font-bold text-foreground">{centerName}</span>
+              <span className="text-muted-foreground/60">/</span>
+              <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold text-primary">
+                {ROLE_LABELS_BN[role]}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <span className="md:hidden inline-flex items-center rounded-full bg-secondary px-2.5 py-1 text-xs font-bold text-primary">
+                {ROLE_LABELS_BN[role]}
+              </span>
+              {showLogout ? <LogoutButton /> : null}
+            </div>
+          </div>
+        </header>
 
         {/* Main Content */}
-        <main className="flex-1 px-4 py-5 pb-24 sm:px-6 md:py-7 md:pb-10">
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-24 sm:px-6 md:py-8 md:pb-10">
           {children}
         </main>
       </div>
@@ -129,7 +174,7 @@ export function AppShell({
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="মোবাইল মেনু"
-        className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-border/80 bg-card/90 backdrop-blur-lg shadow-[0_-4px_20px_-6px_rgba(15,23,42,0.08)] pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur-lg shadow-[0_-6px_24px_-8px_rgba(22,27,26,0.1)] pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <ul
           className="grid h-16 items-stretch"
@@ -160,11 +205,11 @@ export function AppShell({
                     className={cn(
                       "flex h-8 w-12 items-center justify-center rounded-full transition-all duration-150",
                       isActive
-                        ? "bg-accent text-primary ring-1 ring-inset ring-primary/20 shadow-2xs"
+                        ? "bg-[#092e2b] text-[#f6d086] shadow-xs"
                         : "",
                     )}
                   >
-                    <Icon className="h-5 w-5" aria-hidden="true" />
+                    <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span className="truncate max-w-full">{item.label}</span>
                 </Link>

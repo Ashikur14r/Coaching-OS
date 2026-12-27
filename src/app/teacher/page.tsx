@@ -1,16 +1,9 @@
 import { BookOpen, ClipboardCheck, Award } from "lucide-react";
 import { ActionCard } from "@/components/design-system/action-card";
 import { EmptyState } from "@/components/design-system/empty-state";
-import { StatusBadge } from "@/components/design-system/status-badge";
 import { AppShell } from "@/components/layout/app-shell";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/guards";
-import { toBanglaDigits } from "@/lib/bangla";
+import { formatBanglaDate, toBanglaDigits } from "@/lib/bangla";
 import {
   getAccessibleBatchesForAttendance,
   getTodaySubmittedBatchIds,
@@ -36,18 +29,19 @@ export default async function TeacherDashboardPage() {
       showLogout
     >
       <div className="space-y-6">
-        <Card className="border-primary/20 bg-gradient-to-br from-card to-accent/25">
-          <CardHeader>
-            <StatusBadge status="active" labelOverride="শিক্ষক প্যানেল সক্রিয়" />
-            <CardTitle className="pt-1 text-2xl font-extrabold">
+        <header className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
+          <div className="space-y-1">
+            <p className="text-xs font-bold uppercase tracking-wide text-primary">
+              {formatBanglaDate(new Date())} • {membership.centerName}
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
               স্বাগতম, {user.fullName}
-            </CardTitle>
-            <CardDescription className="text-base text-foreground/80">
-              {membership.centerName} — নিচের ব্যাচে ট্যাপ করে এক মিনিটে আজকের
-              হাজিরা নিন।
-            </CardDescription>
-          </CardHeader>
-        </Card>
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              নিচের ব্যাচে ট্যাপ করে এক মিনিটে আজকের হাজিরা নিন।
+            </p>
+          </div>
+        </header>
 
         <section aria-label="আপনার ব্যাচ" className="space-y-3">
           <h2 className="text-lg font-bold text-foreground">

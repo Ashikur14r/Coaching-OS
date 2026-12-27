@@ -13,15 +13,8 @@ import { AppShell } from "@/components/layout/app-shell";
 import { AdminSetupChecklist } from "@/components/admin/setup-checklist";
 import { ActionCard } from "@/components/design-system/action-card";
 import { StatCard } from "@/components/design-system/stat-card";
-import { StatusBadge } from "@/components/design-system/status-badge";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/guards";
-import { toBanglaDigits } from "@/lib/bangla";
+import { formatBanglaDate, toBanglaDigits } from "@/lib/bangla";
 import { getAdminDashboardStats, getCenterProfile } from "@/services/admin";
 import { getTodayAttendanceOverview } from "@/services/attendance";
 
@@ -41,23 +34,21 @@ export default async function AdminDashboardPage() {
       showLogout
     >
       <div className="space-y-6">
-        <Card className="border-primary/20 bg-gradient-to-br from-card to-accent/25">
-          <CardHeader>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <StatusBadge
-                status="active"
-                labelOverride="পরিচালক প্যানেল সক্রিয়"
-              />
-            </div>
-            <CardTitle className="pt-1 text-2xl font-extrabold">
+        {/* Clean Editorial Greeting Header (replaces bulky welcome banner) */}
+        <header className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
+          <div className="space-y-1">
+            <p className="text-xs font-bold uppercase tracking-wide text-primary">
+              {formatBanglaDate(new Date())} • {membership.centerName}
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
               স্বাগতম, {user.fullName}
-            </CardTitle>
-            <CardDescription className="text-base text-foreground/80">
-              {membership.centerName} — আজকের হাজিরা, শিক্ষার্থী ও কোচিং
-              ব্যবস্থাপনা এক নজরে।
-            </CardDescription>
-          </CardHeader>
-        </Card>
+            </h1>
+          </div>
+          <span className="inline-flex items-center gap-2 rounded-full border border-status-present-border bg-status-present-bg/70 px-3 py-1 text-xs font-bold text-status-present-fg">
+            <span className="h-2 w-2 rounded-full bg-status-present-fg" />
+            <span>সেন্টার সক্রিয়</span>
+          </span>
+        </header>
 
         {/* Day-1 Guided Setup Checklist (auto-hides once all 5 steps are complete) */}
         <AdminSetupChecklist

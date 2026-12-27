@@ -46,53 +46,54 @@
 }
 
 :root {
-  --radius: 0.9rem;
+  --radius: 0.875rem;
 
-  --background: #f4f7f9;
-  --foreground: #0f172a;
+  /* Warm Alabaster Paper & Deep Forest Ink — crafted for Bangladeshi academic warmth */
+  --background: #faf8f5;
+  --foreground: #161b1a;
 
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #161b1a;
 
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
+  --popover-foreground: #161b1a;
 
-  /* Deep Teal/Emerald — trustworthy, calm, high-contrast on budget Android screens */
-  --primary: #0f766e;
+  /* Deep Forest Ink — rich, calm, authoritative */
+  --primary: #0b4f4a;
   --primary-foreground: #ffffff;
 
-  --secondary: #eef2f6;
-  --secondary-foreground: #1e293b;
+  --secondary: #f2eee6;
+  --secondary-foreground: #1f2927;
 
-  --muted: #f1f5f9;
-  --muted-foreground: #526071;
+  --muted: #f4f0e8;
+  --muted-foreground: #5c6562;
 
-  --accent: #dff7f3;
-  --accent-foreground: #0f5f58;
+  --accent: #e1f2ef;
+  --accent-foreground: #093f3b;
 
-  --destructive: #dc2626;
+  --destructive: #c81e1e;
   --destructive-foreground: #ffffff;
 
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #0f766e;
+  --border: #e7e2d9;
+  --input: #d5cfc4;
+  --ring: #0b4f4a;
 
   /* Semantic Status Tokens (always paired with icon + short Bangla label) */
-  --status-present-bg: #dcfce7;
-  --status-present-fg: #15803d;
-  --status-present-border: #86efac;
+  --status-present-bg: #e3f5ea;
+  --status-present-fg: #136c3a;
+  --status-present-border: #9adab4;
 
-  --status-absent-bg: #fee2e2;
-  --status-absent-fg: #b91c1c;
-  --status-absent-border: #fca5a5;
+  --status-absent-bg: #fde8e8;
+  --status-absent-fg: #b42318;
+  --status-absent-border: #f8b4b4;
 
-  --status-pending-bg: #fef3c7;
-  --status-pending-fg: #b45309;
-  --status-pending-border: #fcd34d;
+  --status-pending-bg: #fef3dc;
+  --status-pending-fg: #a15c07;
+  --status-pending-border: #f6d086;
 
-  --status-locked-bg: #f1f5f9;
-  --status-locked-fg: #475569;
-  --status-locked-border: #cbd5e1;
+  --status-locked-bg: #f0ede7;
+  --status-locked-fg: #525956;
+  --status-locked-border: #d8d3c9;
 }
 
 @layer base {
@@ -108,12 +109,6 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    background-image: radial-gradient(
-      ellipse 80% 45% at 50% -10%,
-      rgba(15, 118, 110, 0.07),
-      transparent 70%
-    );
-    background-attachment: fixed;
     line-height: 1.65;
   }
 
@@ -121,6 +116,15 @@
   [role="button"] {
     cursor: pointer;
   }
+}
+
+/* Subtle architectural notebook dot-grid for deep forest brand surfaces */
+.bg-forest-surface {
+  background-color: #092e2b;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    radial-gradient(ellipse 90% 60% at 100% 0%, rgba(229, 169, 60, 0.14), transparent 60%);
+  background-size: 22px 22px, 100% 100%;
 }
 
 /* Print-friendly styles for Monthly Progress Reports */
