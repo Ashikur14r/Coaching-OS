@@ -1,0 +1,407 @@
+"use client";
+
+import { useActionState, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Banknote,
+  CheckCircle2,
+  RotateCcw,
+  Search,
+  AlertCircle,
+} from "lucide-react";
+import {
+  markFeeDueAction,
+  recordFeePaymentAction,
+  type FeeActionState,
+} from "@/actions/fees";
+import { StatusBadge } from "@/components/design-system/status-badge";
+import { SubmitButton } from "@/components/design-system/submit-button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  formatBanglaDate,
+  toBanglaDigits,
+  toEnglishDigits,
+} from "@/lib/bangla";
+import type { StudentFeeRow } from "@/services/fees";
+
+interface BatchOption {
+  id: string;
+  name: string;
+  className: string;
+}
+
+interface FeeSheetProps {
+  feeMonth: string;
+  monthLabel: string;
+  students: StudentFeeRow[];
+  batches: BatchOption[];
+  initialBatchId?: string;
+}
+
+type FilterStatus = "all" | "due" | "paid";
+
+const initialState: FeeActionState = {};
+
+function FeeStudentCard({
+  student,
+  feeMonth,
+  defaultAmount,
+}: {
+  student: StudentFeeRow;
+  feeMonth: string;
+  defaultAmount: string;
+}) {
+  const router = useRouter();
+  const [state, action] = useActionState(recordFeePaymentAction, initialState);
+  const [customAmount, setCustomAmount] = useState<string | null>(null);
+  const [note, setNote] = useState(student.note ?? "");
+
+  useEffect(() => {
+    if (state.success) {
+      router.refresh();
+    }
+  }, [state.success, router]);
+
+  const effectiveAmount =
+    customAmount !== null
+      ? customAmount
+      : student.amount > 0
+        ? String(student.amount)
+        : defaultAmount;
+
+  if (student.status === "paid") {
+    return (
+      <div className="rounded-2xl border-2 border-status-present-border bg-status-present-bg/25 p-4 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-status-present-bg text-sm font-extrabold text-status-present-fg">
+              {toBanglaDigits(student.rollNumber)}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate font-bold text-foreground">
+                {student.fullName}
+              </p>
+              <p className="text-xs font-medium text-muted-foreground">
+                {student.className} — {student.batchName}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-lg font-extrabold text-status-present-fg">
+              ৳{toBanglaDigits(student.amount)}
+            </span>
+            <StatusBadge status="present" labelOverride="পরিশোধিত ✓" />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-status-present-border/50 pt-2 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            {student.paidAtIso ? (
+              <span>তারিখ: {formatBanglaDate(new Date(student.paidAtIso))}</span>
+            ) : null}
+            {student.note ? <span>• {student.note}</span> : null}
+          </div>
+
+          <form action={markFeeDueAction}>
+            <input type="hidden" name="studentId" value={student.studentId} />
+            <input type="hidden" name="feeMonth" value={feeMonth} />
+            <SubmitButton
+              variant="ghost"
+              size="sm"
+              pendingLabel="আপডেট হচ্ছে..."
+              className="h-8 px-2.5 text-xs text-muted-foreground hover:text-status-absent-fg hover:bg-status-absent-bg"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>বাকি করুন</span>
+            </SubmitButton>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-2xl border-2 border-border bg-card p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-extrabold text-foreground">
+            {toBanglaDigits(student.rollNumber)}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate font-bold text-foreground">
+              {student.fullName}
+            </p>
+            <p className="text-xs font-medium text-muted-foreground">
+              {student.className} — {student.batchName}
+            </p>
+          </div>
+        </div>
+
+        <StatusBadge status="pending" labelOverride="বাকি আছে" />
+      </div>
+
+      <form
+        action={action}
+        className="grid grid-cols-1 gap-2.5 sm:grid-cols-[140px_1fr_auto] sm:items-end"
+      >
+        <input type="hidden" name="studentId" value={student.studentId} />
+        <input type="hidden" name="feeMonth" value={feeMonth} />
+
+        <div>
+          <Label
+            htmlFor={`amount-${student.studentId}`}
+            className="sr-only"
+          >
+            টাকার পরিমাণ
+          </Label>
+          <div className="relative">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-base font-bold text-muted-foreground">
+              ৳
+            </span>
+            <Input
+              id={`amount-${student.studentId}`}
+              name="amount"
+              type="text"
+              inputMode="numeric"
+              required
+              placeholder="যেমন: ১০০০"
+              value={effectiveAmount}
+              onChange={(e) => setCustomAmount(e.target.value)}
+              className="pl-8 font-bold"
+            />
+          </div>
+        </div>
+
+        <div>
+          <Label htmlFor={`note-${student.studentId}`} className="sr-only">
+            মন্তব্য (ঐচ্ছিক)
+          </Label>
+          <Input
+            id={`note-${student.studentId}`}
+            name="note"
+            type="text"
+            placeholder="মন্তব্য (ঐচ্ছিক, যেমন: নগদ / বিকাশ)"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+        </div>
+
+        <SubmitButton
+          pendingLabel="সংরক্ষণ..."
+          className="w-full sm:w-auto"
+        >
+          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+          <span>পরিশোধিত ✓</span>
+        </SubmitButton>
+      </form>
+
+      {state.error ? (
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-xl border border-status-absent-border bg-status-absent-bg/50 px-3 py-2 text-xs font-semibold text-status-absent-fg"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{state.error}</span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Fast, minimalist Monthly Tuition Fee Sheet for Admins & Solo Tutors.
+ * Supports instant batch filtering, name/roll search, default fee pre-fill, and 1-tap Paid toggle.
+ */
+export function FeeSheet({
+  feeMonth,
+  monthLabel,
+  students,
+  batches,
+  initialBatchId = "",
+}: FeeSheetProps) {
+  const [selectedBatchId, setSelectedBatchId] = useState(initialBatchId);
+  const [statusFilter, setStatusFilter] = useState<FilterStatus>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [defaultAmount, setDefaultAmount] = useState("");
+
+  const batchScopedStudents = useMemo(() => {
+    if (!selectedBatchId) return students;
+    return students.filter((s) => s.batchId === selectedBatchId);
+  }, [students, selectedBatchId]);
+
+  const counts = useMemo(() => {
+    let paid = 0;
+    let collected = 0;
+    for (const st of batchScopedStudents) {
+      if (st.status === "paid") {
+        paid += 1;
+        collected += st.amount;
+      }
+    }
+    return {
+      total: batchScopedStudents.length,
+      paid,
+      due: batchScopedStudents.length - paid,
+      collected,
+    };
+  }, [batchScopedStudents]);
+
+  const filteredStudents = useMemo(() => {
+    const q = toEnglishDigits(searchQuery.trim().toLowerCase());
+    return batchScopedStudents.filter((st) => {
+      if (statusFilter !== "all" && st.status !== statusFilter) {
+        return false;
+      }
+      if (!q) return true;
+      const nameMatch = st.fullName.toLowerCase().includes(q);
+      const rollMatch = toEnglishDigits(st.rollNumber.toLowerCase()).includes(q);
+      return nameMatch || rollMatch;
+    });
+  }, [batchScopedStudents, statusFilter, searchQuery]);
+
+  return (
+    <div className="space-y-4">
+      {/* Filter & Quick Default Amount Controls */}
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3.5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {/* Batch Filter */}
+          <div className="space-y-1.5">
+            <Label htmlFor="fee-batch-filter">ব্যাচ অনুযায়ী দেখুন</Label>
+            <select
+              id="fee-batch-filter"
+              value={selectedBatchId}
+              onChange={(e) => setSelectedBatchId(e.target.value)}
+              className="flex min-h-12 w-full rounded-xl border-2 border-input bg-card px-3.5 text-base font-semibold text-foreground focus-visible:border-primary focus-visible:outline-none"
+            >
+              <option value="">সকল ব্যাচ ({toBanglaDigits(students.length)})</option>
+              {batches.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.className} — {b.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Quick Search */}
+          <div className="space-y-1.5">
+            <Label htmlFor="fee-student-search">শিক্ষার্থী খুঁজুন</Label>
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                id="fee-student-search"
+                type="search"
+                placeholder="নাম বা রোল নম্বর..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+          </div>
+
+          {/* Quick Default Fee Amount Pre-fill */}
+          <div className="space-y-1.5">
+            <Label htmlFor="fee-default-amount">
+              দ্রুত বেতন বসান (৳ ঐচ্ছিক)
+            </Label>
+            <div className="relative">
+              <Banknote
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                id="fee-default-amount"
+                type="text"
+                inputMode="numeric"
+                placeholder="যেমন: ১০০০ (সব বাকির ঘরে বসবে)"
+                value={defaultAmount}
+                onChange={(e) => setDefaultAmount(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Status Filter Pills */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div
+            role="tablist"
+            aria-label="বেতনের অবস্থা"
+            className="flex flex-wrap gap-2"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={statusFilter === "all"}
+              onClick={() => setStatusFilter("all")}
+              className={`min-h-10 rounded-full px-4 text-sm font-bold transition-colors ${
+                statusFilter === "all"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-secondary text-foreground hover:bg-secondary/80"
+              }`}
+            >
+              সব ({toBanglaDigits(counts.total)})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={statusFilter === "due"}
+              onClick={() => setStatusFilter("due")}
+              className={`min-h-10 rounded-full px-4 text-sm font-bold transition-colors ${
+                statusFilter === "due"
+                  ? "bg-status-pending-fg text-white"
+                  : "bg-status-pending-bg text-status-pending-fg hover:opacity-90"
+              }`}
+            >
+              বাকি আছে ({toBanglaDigits(counts.due)})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={statusFilter === "paid"}
+              onClick={() => setStatusFilter("paid")}
+              className={`min-h-10 rounded-full px-4 text-sm font-bold transition-colors ${
+                statusFilter === "paid"
+                  ? "bg-status-present-fg text-white"
+                  : "bg-status-present-bg text-status-present-fg hover:opacity-90"
+              }`}
+            >
+              পরিশোধিত ({toBanglaDigits(counts.paid)})
+            </button>
+          </div>
+
+          {selectedBatchId ? (
+            <p className="text-xs font-bold text-primary">
+              এই ব্যাচে আদায় ({monthLabel}): ৳{toBanglaDigits(counts.collected)}
+            </p>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Student Fee List */}
+      {filteredStudents.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center">
+          <p className="font-bold text-foreground">কোনো শিক্ষার্থী পাওয়া যায়নি</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            অন্য ব্যাচ বা ফিল্টার নির্বাচন করে দেখুন।
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filteredStudents.map((student) => (
+            <FeeStudentCard
+              key={`${student.studentId}-${feeMonth}-${student.status}`}
+              student={student}
+              feeMonth={feeMonth}
+              defaultAmount={defaultAmount}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -7,6 +7,7 @@ import {
   Layers,
   Clock,
   Award,
+  Banknote,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { AdminSetupChecklist } from "@/components/admin/setup-checklist";
@@ -100,8 +101,8 @@ export default async function AdminDashboardPage() {
           />
         </section>
 
-        {/* Primary Actions: Attendance & Exams */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {/* Primary Actions: Attendance, Exams & Monthly Fees */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <ActionCard
             href="/admin/attendance"
             title="আজকের হাজিরা দেখুন বা নিন"
@@ -122,6 +123,13 @@ export default async function AdminDashboardPage() {
             description="পরীক্ষা তৈরি, নম্বর এন্ট্রি, ফলাফল প্রকাশ ও মন্তব্য"
             icon={Award}
             accent="primary"
+          />
+          <ActionCard
+            href="/admin/fees"
+            title="মাসিক বেতন"
+            description="শিক্ষার্থীদের মাসিক বেতন আদায় ও বাকির হিসাব রাখুন"
+            icon={Banknote}
+            accent="pending"
           />
         </div>
 

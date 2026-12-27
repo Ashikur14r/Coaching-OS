@@ -28,6 +28,7 @@ import {
   listGuardianLinkedChildren,
   selectAuthorizedChild,
 } from "@/services/guardian";
+import { getChildFeeForMonth } from "@/services/fees";
 
 interface GuardianReportProps {
   searchParams: Promise<{ student?: string; month?: string }>;
@@ -67,7 +68,7 @@ export default async function GuardianMonthlyReportPage({
     );
   }
 
-  const [attendance, monthExams, comments] = await Promise.all([
+  const [attendance, monthExams, comments, monthFee] = await Promise.all([
     getChildAttendanceInRange(
       membership.centerId,
       child.studentId,
@@ -82,6 +83,7 @@ export default async function GuardianMonthlyReportPage({
       startDate: month.startDate,
       endDate: month.endDate,
     }),
+    getChildFeeForMonth(membership.centerId, child.studentId, month.yearMonth),
   ]);
 
   const attSummary = summarizeAttendance(attendance);
@@ -327,6 +329,34 @@ export default async function GuardianMonthlyReportPage({
                 ))}
               </ul>
             )}
+          </section>
+
+          {/* 4. Monthly Tuition Fee Status */}
+          <section className="print-break-inside-avoid space-y-2">
+            <h2 className="text-lg font-extrabold text-foreground border-b border-border pb-1">
+              ৪. মাসিক বেতন ({month.banglaLabel})
+            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-secondary/30 px-4 py-3 text-sm">
+              <div>
+                <p className="font-bold text-foreground">
+                  {monthFee.status === "paid"
+                    ? `৳${toBanglaDigits(monthFee.amount)} পরিশোধ করা হয়েছে`
+                    : "এই মাসের বেতন এখনো পরিশোধ করা হয়নি"}
+                </p>
+                {monthFee.status === "paid" && monthFee.paidAt ? (
+                  <p className="text-xs text-muted-foreground">
+                    পরিশোধের তারিখ: {formatBanglaDate(monthFee.paidAt)}
+                    {monthFee.note ? ` • ${monthFee.note}` : ""}
+                  </p>
+                ) : null}
+              </div>
+              <StatusBadge
+                status={monthFee.status === "paid" ? "present" : "pending"}
+                labelOverride={
+                  monthFee.status === "paid" ? "পরিশোধিত ✓" : "বাকি আছে"
+                }
+              />
+            </div>
           </section>
 
           {/* Signature Footer */}

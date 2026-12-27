@@ -22,7 +22,7 @@ const BANGLA_MONTH_OPTIONS = [
 
 interface BanglaMonthPickerProps {
   actionPath: string;
-  studentId: string;
+  studentId?: string;
   currentYearMonth: string; // YYYY-MM
   label?: string;
 }
@@ -49,7 +49,9 @@ export function BanglaMonthPicker({
       action={actionPath}
       className="flex flex-wrap items-end gap-2.5"
     >
-      <input type="hidden" name="student" value={studentId} />
+      {studentId ? (
+        <input type="hidden" name="student" value={studentId} />
+      ) : null}
       <input
         type="hidden"
         name="month"

@@ -7,6 +7,7 @@ import {
   Clock,
   UserCheck,
   HeartHandshake,
+  Banknote,
 } from "lucide-react";
 import { deleteBatchAction, deleteClassAction } from "@/actions/admin";
 import {
@@ -54,6 +55,12 @@ export default async function AdminSettingsPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link href="/admin/fees">
+                <Banknote className="h-4 w-4" aria-hidden="true" />
+                <span>মাসিক বেতন</span>
+              </Link>
+            </Button>
             <Button asChild variant="outline" size="sm">
               <Link href="/admin/teachers">
                 <UserCheck className="h-4 w-4" aria-hidden="true" />

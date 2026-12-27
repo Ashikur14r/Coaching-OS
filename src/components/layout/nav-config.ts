@@ -8,6 +8,7 @@ import {
   BookOpen,
   UserCheck,
   HeartHandshake,
+  Banknote,
   type LucideIcon,
 } from "lucide-react";
 import type { UserRole } from "@/types/roles";
@@ -29,6 +30,7 @@ export const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
     { href: "/admin", label: "মূল পাতা", icon: Home },
     { href: "/admin/attendance", label: "হাজিরা", icon: ClipboardCheck },
     { href: "/admin/students", label: "শিক্ষার্থী", icon: Users },
+    { href: "/admin/fees", label: "মাসিক বেতন", icon: Banknote, mobileVisible: false },
     { href: "/admin/teachers", label: "শিক্ষক", icon: UserCheck, mobileVisible: false },
     { href: "/admin/guardians", label: "অভিভাবক", icon: HeartHandshake, mobileVisible: false },
     { href: "/admin/exams", label: "পরীক্ষার ফল", icon: Award },

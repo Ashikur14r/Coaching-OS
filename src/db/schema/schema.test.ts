@@ -23,6 +23,7 @@ describe("CoachingOS PostgreSQL schema foundation", () => {
       schema.examSubjects,
       schema.examResults,
       schema.teacherComments,
+      schema.studentFees,
     ];
 
     const names = tables.map((t) => getTableName(t));
@@ -45,6 +46,7 @@ describe("CoachingOS PostgreSQL schema foundation", () => {
       "exam_subjects",
       "exam_results",
       "teacher_comments",
+      "student_fees",
     ]);
   });
 
@@ -65,6 +67,7 @@ describe("CoachingOS PostgreSQL schema foundation", () => {
       schema.examSubjects,
       schema.examResults,
       schema.teacherComments,
+      schema.studentFees,
     ];
 
     for (const table of tenantTables) {
@@ -85,6 +88,7 @@ describe("CoachingOS PostgreSQL schema foundation", () => {
       schema.subjects,
       schema.examResults,
       schema.teacherComments,
+      schema.studentFees,
     ];
 
     for (const table of softDeletableTables) {

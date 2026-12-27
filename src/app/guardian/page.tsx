@@ -1,5 +1,6 @@
 import {
   Award,
+  Banknote,
   ClipboardCheck,
   FileBarChart2,
   KeyRound,
@@ -35,6 +36,7 @@ import {
   listGuardianLinkedChildren,
   selectAuthorizedChild,
 } from "@/services/guardian";
+import { getChildFeeForMonth } from "@/services/fees";
 
 interface GuardianDashboardProps {
   searchParams: Promise<{ student?: string }>;
@@ -81,16 +83,22 @@ export default async function GuardianDashboardPage({
   }
 
   const currentMonth = resolveMonthRange();
-  const [monthAttendance, publishedExams, teacherComments] = await Promise.all([
-    getChildAttendanceInRange(
-      membership.centerId,
-      child.studentId,
-      currentMonth.startDate,
-      currentMonth.endDate,
-    ),
-    getChildPublishedExams(membership.centerId, child.studentId),
-    getChildTeacherComments(membership.centerId, child.studentId, 5),
-  ]);
+  const [monthAttendance, publishedExams, teacherComments, monthFee] =
+    await Promise.all([
+      getChildAttendanceInRange(
+        membership.centerId,
+        child.studentId,
+        currentMonth.startDate,
+        currentMonth.endDate,
+      ),
+      getChildPublishedExams(membership.centerId, child.studentId),
+      getChildTeacherComments(membership.centerId, child.studentId, 5),
+      getChildFeeForMonth(
+        membership.centerId,
+        child.studentId,
+        currentMonth.yearMonth,
+      ),
+    ]);
 
   const attSummary = summarizeAttendance(monthAttendance);
   const latestExam = publishedExams[0] ?? null;
@@ -130,7 +138,7 @@ export default async function GuardianDashboardPage({
         {/* Visual KPI Cards */}
         <section
           aria-label="সারাংশ"
-          className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+          className="grid grid-cols-2 gap-3 lg:grid-cols-4"
         >
           <StatCard
             label={`${currentMonth.banglaLabel} হাজিরা`}
@@ -159,7 +167,18 @@ export default async function GuardianDashboardPage({
             value={toBanglaDigits(teacherComments.length)}
             helperText="সাম্প্রতিক পরামর্শ"
             icon={MessageSquare}
-            tone="pending"
+            tone="neutral"
+          />
+          <StatCard
+            label={`${currentMonth.banglaLabel} বেতন`}
+            value={monthFee.status === "paid" ? "পরিশোধিত ✓" : "বাকি আছে"}
+            helperText={
+              monthFee.status === "paid"
+                ? `৳${toBanglaDigits(monthFee.amount)}${monthFee.paidAt ? ` • ${formatBanglaDate(monthFee.paidAt)}` : ""}`
+                : "কোচিংয়ে পরিশোধ করলে এখানে দেখা যাবে"
+            }
+            icon={Banknote}
+            tone={monthFee.status === "paid" ? "present" : "pending"}
           />
         </section>
 

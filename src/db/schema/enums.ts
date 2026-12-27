@@ -17,3 +17,5 @@ export const attendanceStatusEnum = pgEnum("attendance_status", [
 ]);
 
 export const examStatusEnum = pgEnum("exam_status", ["draft", "published"]);
+
+export const feeStatusEnum = pgEnum("fee_status", ["paid", "due"]);
