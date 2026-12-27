@@ -23,6 +23,8 @@ import {
 import { getDb, schema } from "@/db";
 import { formatBanglaDate, toBanglaDigits } from "@/lib/bangla";
 
+export const dynamic = "force-dynamic";
+
 export default async function PlatformInvitesPage() {
   const authorized = await isPlatformAdminSession();
 
