@@ -165,6 +165,22 @@ export function CreateStudentForm({
         </div>
 
         <div className="space-y-1.5">
+          <Label htmlFor="student-monthly-fee">মাসিক বেতন (৳ ঐচ্ছিক)</Label>
+          <Input
+            id="student-monthly-fee"
+            name="monthlyFee"
+            type="text"
+            inputMode="numeric"
+            placeholder="যেমন: ১০০০ (প্রতি মাসে অটো বসবে)"
+          />
+          {state.fieldErrors?.monthlyFee ? (
+            <p className="text-sm text-status-absent-fg">
+              {state.fieldErrors.monthlyFee}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="space-y-1.5">
           <Label htmlFor="student-status">অবস্থা *</Label>
           <select
             id="student-status"

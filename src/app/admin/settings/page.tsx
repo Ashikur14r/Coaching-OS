@@ -15,6 +15,7 @@ import {
   CreateBatchForm,
   CreateClassForm,
 } from "@/components/admin/settings-forms";
+import { ConfirmSubmitButton } from "@/components/design-system/confirm-submit-button";
 import { EmptyState } from "@/components/design-system/empty-state";
 import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
@@ -125,15 +126,15 @@ export default async function AdminSettingsPage() {
                     <span className="font-bold text-foreground">{cls.name}</span>
                     <form action={deleteClassAction}>
                       <input type="hidden" name="classId" value={cls.id} />
-                      <Button
-                        type="submit"
+                      <ConfirmSubmitButton
+                        confirmMessage={`"${cls.name}" শ্রেণিটি মুছে ফেলতে চান? (সক্রিয় শিক্ষার্থী থাকলে শ্রেণি মুছা যাবে না)`}
                         variant="ghost"
                         size="sm"
                         className="text-status-absent-fg hover:bg-status-absent-bg"
                         aria-label={`${cls.name} মুছুন`}
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      </Button>
+                      </ConfirmSubmitButton>
                     </form>
                   </div>
                 ))}
@@ -180,15 +181,15 @@ export default async function AdminSettingsPage() {
                     </div>
                     <form action={deleteBatchAction}>
                       <input type="hidden" name="batchId" value={batch.id} />
-                      <Button
-                        type="submit"
+                      <ConfirmSubmitButton
+                        confirmMessage={`"${batch.className} — ${batch.name}" ব্যাচটি মুছে ফেলতে চান? (সক্রিয় শিক্ষার্থী থাকলে ব্যাচ মুছা যাবে না)`}
                         variant="ghost"
                         size="sm"
                         className="text-status-absent-fg hover:bg-status-absent-bg"
                         aria-label={`${batch.name} মুছুন`}
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      </Button>
+                      </ConfirmSubmitButton>
                     </form>
                   </div>
                 ))}

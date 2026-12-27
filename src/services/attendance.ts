@@ -78,6 +78,33 @@ export async function getAccessibleBatchesForAttendance(
 }
 
 /**
+ * Returns the set of batch IDs that already have at least one attendance session submitted today (Dhaka time).
+ */
+export async function getTodaySubmittedBatchIds(
+  centerId: string,
+  batchIds: string[],
+): Promise<Set<string>> {
+  if (batchIds.length === 0) return new Set();
+
+  const db = getDb();
+  const todayIso = getDhakaTodayIso();
+
+  const rows = await db
+    .select({ batchId: schema.attendanceSessions.batchId })
+    .from(schema.attendanceSessions)
+    .where(
+      and(
+        eq(schema.attendanceSessions.centerId, centerId),
+        eq(schema.attendanceSessions.sessionDate, todayIso),
+        inArray(schema.attendanceSessions.batchId, batchIds),
+        isNull(schema.attendanceSessions.deletedAt),
+      ),
+    );
+
+  return new Set(rows.map((r) => r.batchId));
+}
+
+/**
  * Verifies whether a teacher or admin is authorized to access a specific batch.
  */
 export async function verifyBatchAccess(

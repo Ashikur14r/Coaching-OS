@@ -132,6 +132,22 @@ export async function deleteClassAction(formData: FormData): Promise<void> {
   if (!classId) return;
 
   const db = getDb();
+
+  // Safety guard: do not soft-delete a class while active students are enrolled in it
+  const [enrolledStudent] = await db
+    .select({ id: schema.students.id })
+    .from(schema.students)
+    .where(
+      and(
+        eq(schema.students.centerId, membership.centerId),
+        eq(schema.students.classId, classId),
+        isNull(schema.students.deletedAt),
+      ),
+    )
+    .limit(1);
+
+  if (enrolledStudent) return;
+
   await db
     .update(schema.classes)
     .set({ deletedAt: new Date(), isActive: false, updatedAt: new Date() })
@@ -222,6 +238,22 @@ export async function deleteBatchAction(formData: FormData): Promise<void> {
   if (!batchId) return;
 
   const db = getDb();
+
+  // Safety guard: do not soft-delete a batch while active students are enrolled in it
+  const [enrolledStudent] = await db
+    .select({ id: schema.students.id })
+    .from(schema.students)
+    .where(
+      and(
+        eq(schema.students.centerId, membership.centerId),
+        eq(schema.students.batchId, batchId),
+        isNull(schema.students.deletedAt),
+      ),
+    )
+    .limit(1);
+
+  if (enrolledStudent) return;
+
   await db
     .update(schema.batches)
     .set({ deletedAt: new Date(), isActive: false, updatedAt: new Date() })
@@ -436,6 +468,7 @@ export async function createStudentAction(
     classId: String(formData.get("classId") ?? ""),
     batchId: String(formData.get("batchId") ?? ""),
     admissionDate: String(formData.get("admissionDate") ?? ""),
+    monthlyFee: String(formData.get("monthlyFee") ?? ""),
     status: String(formData.get("status") ?? "active"),
     gender: String(formData.get("gender") ?? ""),
     schoolName: String(formData.get("schoolName") ?? ""),
@@ -495,6 +528,7 @@ export async function createStudentAction(
     fullName: parsed.data.fullName,
     rollNumber: parsed.data.rollNumber,
     admissionDate: parsed.data.admissionDate,
+    monthlyFee: parsed.data.monthlyFee,
     status: parsed.data.status,
     gender: parsed.data.gender,
     schoolName: parsed.data.schoolName,
@@ -507,6 +541,7 @@ export async function createStudentAction(
   revalidatePath("/admin");
   revalidatePath("/admin/students");
   revalidatePath("/admin/guardians");
+  revalidatePath("/admin/fees");
   return { success: "নতুন শিক্ষার্থী নিবন্ধিত হয়েছে ✓" };
 }
 
@@ -790,6 +825,7 @@ export async function updateStudentAction(
     fullName: String(formData.get("fullName") ?? ""),
     rollNumber: String(formData.get("rollNumber") ?? ""),
     batchId: String(formData.get("batchId") ?? ""),
+    monthlyFee: String(formData.get("monthlyFee") ?? ""),
     schoolName: String(formData.get("schoolName") ?? ""),
   });
 
@@ -844,6 +880,7 @@ export async function updateStudentAction(
       rollNumber: parsed.data.rollNumber,
       classId: validBatch.classId,
       batchId: validBatch.id,
+      monthlyFee: parsed.data.monthlyFee,
       schoolName: parsed.data.schoolName,
       updatedAt: new Date(),
     })
@@ -858,6 +895,7 @@ export async function updateStudentAction(
   revalidatePath("/admin");
   revalidatePath("/admin/students");
   revalidatePath("/admin/guardians");
+  revalidatePath("/admin/fees");
   return { success: "শিক্ষার্থীর তথ্য আপডেট হয়েছে ✓" };
 }
 

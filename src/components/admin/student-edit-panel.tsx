@@ -16,6 +16,7 @@ interface StudentEditPanelProps {
   defaultFullName: string;
   defaultRollNumber: string;
   defaultBatchId: string;
+  defaultMonthlyFee: number | null;
   defaultSchoolName: string;
   batches: Array<{ id: string; className: string; name: string }>;
 }
@@ -25,6 +26,7 @@ export function StudentEditPanel({
   defaultFullName,
   defaultRollNumber,
   defaultBatchId,
+  defaultMonthlyFee,
   defaultSchoolName,
   batches,
 }: StudentEditPanelProps) {
@@ -138,6 +140,26 @@ export function StudentEditPanel({
               </option>
             ))}
           </select>
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor={`edit-fee-${studentId}`} className="text-xs">
+            মাসিক বেতন (৳ ঐচ্ছিক)
+          </Label>
+          <Input
+            id={`edit-fee-${studentId}`}
+            name="monthlyFee"
+            type="text"
+            inputMode="numeric"
+            placeholder="যেমন: ১০০০"
+            defaultValue={
+              defaultMonthlyFee !== null ? String(defaultMonthlyFee) : ""
+            }
+          />
+          {state.fieldErrors?.monthlyFee ? (
+            <p className="text-xs text-status-absent-fg">
+              {state.fieldErrors.monthlyFee}
+            </p>
+          ) : null}
         </div>
         <div className="space-y-1">
           <Label htmlFor={`edit-school-${studentId}`} className="text-xs">

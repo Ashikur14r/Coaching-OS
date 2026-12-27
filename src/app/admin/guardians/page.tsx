@@ -5,6 +5,7 @@ import {
   LinkExistingGuardianForm,
 } from "@/components/admin/guardian-forms";
 import { ResetPasswordPanel } from "@/components/admin/reset-password-panel";
+import { ConfirmSubmitButton } from "@/components/design-system/confirm-submit-button";
 import { EmptyState } from "@/components/design-system/empty-state";
 import { AppShell } from "@/components/layout/app-shell";
 import {
@@ -147,13 +148,15 @@ export default async function AdminGuardiansPage() {
                               {toBanglaDigits(child.rollNumber)} •{" "}
                               {child.relationship})
                             </span>
-                            <button
-                              type="submit"
+                            <ConfirmSubmitButton
+                              confirmMessage={`"${child.studentName}"-কে এই অভিভাবকের অ্যাকাউন্ট থেকে বিচ্ছিন্ন করতে চান?`}
+                              variant="ghost"
+                              size="sm"
                               aria-label={`${child.studentName} বিচ্ছিন্ন করুন`}
-                              className="rounded-full p-0.5 text-muted-foreground hover:bg-status-absent-bg hover:text-status-absent-fg"
+                              className="h-6 w-6 min-h-0 rounded-full p-0 text-muted-foreground hover:bg-status-absent-bg hover:text-status-absent-fg"
                             >
                               <X className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
+                            </ConfirmSubmitButton>
                           </form>
                         ))}
                       </div>

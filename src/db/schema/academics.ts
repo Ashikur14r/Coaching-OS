@@ -132,6 +132,7 @@ export const students = pgTable(
     fullName: text("full_name").notNull(),
     rollNumber: text("roll_number").notNull(),
     admissionDate: date("admission_date").notNull().defaultNow(),
+    monthlyFee: integer("monthly_fee"),
     status: studentStatusEnum("status").notNull().default("active"),
     gender: text("gender"),
     schoolName: text("school_name"),

@@ -7,6 +7,7 @@ import {
   listStudentsWithGuardians,
   listTeachersWithBatches,
 } from "@/services/admin";
+import { listAllCenterFeesForBackup } from "@/services/fees";
 
 /**
  * 1-Click Admin JSON Data Backup Endpoint (Section 7.2).
@@ -24,14 +25,21 @@ export async function GET() {
   }
 
   const centerId = membership.centerId;
-  const [center, classesAndBatches, teachers, students, guardians] =
-    await Promise.all([
-      getCenterProfile(centerId),
-      listClassesAndBatches(centerId),
-      listTeachersWithBatches(centerId),
-      listStudentsWithGuardians(centerId),
-      listGuardiansWithChildren(centerId),
-    ]);
+  const [
+    center,
+    classesAndBatches,
+    teachers,
+    students,
+    guardians,
+    studentFees,
+  ] = await Promise.all([
+    getCenterProfile(centerId),
+    listClassesAndBatches(centerId),
+    listTeachersWithBatches(centerId),
+    listStudentsWithGuardians(centerId),
+    listGuardiansWithChildren(centerId),
+    listAllCenterFeesForBackup(centerId),
+  ]);
 
   const payload = {
     exportedAt: new Date().toISOString(),
@@ -42,6 +50,7 @@ export async function GET() {
     teachers,
     students,
     guardians,
+    studentFees,
   };
 
   const today = new Date().toISOString().slice(0, 10);

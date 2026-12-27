@@ -8,6 +8,7 @@ export interface StudentFeeRow {
   className: string;
   batchId: string;
   batchName: string;
+  defaultMonthlyFee: number | null;
   status: "paid" | "due";
   amount: number;
   paidAtIso: string | null;
@@ -53,6 +54,7 @@ export async function getAdminMonthlyFeeSheet(
         className: schema.classes.name,
         batchId: schema.batches.id,
         batchName: schema.batches.name,
+        monthlyFee: schema.students.monthlyFee,
       })
       .from(schema.students)
       .innerJoin(schema.classes, eq(schema.students.classId, schema.classes.id))
@@ -100,6 +102,7 @@ export async function getAdminMonthlyFeeSheet(
       className: st.className,
       batchId: st.batchId,
       batchName: st.batchName,
+      defaultMonthlyFee: st.monthlyFee,
       status: isPaid ? "paid" : "due",
       amount,
       paidAtIso: rec?.paidAt ? rec.paidAt.toISOString() : null,
@@ -155,4 +158,29 @@ export async function getChildFeeForMonth(
     paidAt: row.paidAt,
     note: row.note,
   };
+}
+
+/**
+ * Exports all non-deleted fee records for a center (used by Admin 1-click JSON backup).
+ */
+export async function listAllCenterFeesForBackup(centerId: string) {
+  const db = getDb();
+  return db
+    .select({
+      id: schema.studentFees.id,
+      studentId: schema.studentFees.studentId,
+      feeMonth: schema.studentFees.feeMonth,
+      amount: schema.studentFees.amount,
+      status: schema.studentFees.status,
+      paidAt: schema.studentFees.paidAt,
+      note: schema.studentFees.note,
+    })
+    .from(schema.studentFees)
+    .where(
+      and(
+        eq(schema.studentFees.centerId, centerId),
+        isNull(schema.studentFees.deletedAt),
+      ),
+    )
+    .orderBy(asc(schema.studentFees.feeMonth));
 }

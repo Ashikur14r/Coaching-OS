@@ -76,7 +76,9 @@ function FeeStudentCard({
         ? defaultAmount
         : student.amount > 0
           ? String(student.amount)
-          : "";
+          : student.defaultMonthlyFee !== null
+            ? String(student.defaultMonthlyFee)
+            : "";
 
   if (student.status === "paid") {
     return (

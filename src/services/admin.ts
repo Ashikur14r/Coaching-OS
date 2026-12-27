@@ -239,6 +239,7 @@ export async function listStudentsWithGuardians(
         batchId: schema.students.batchId,
         batchName: schema.batches.name,
         admissionDate: schema.students.admissionDate,
+        monthlyFee: schema.students.monthlyFee,
         status: schema.students.status,
         schoolName: schema.students.schoolName,
         studentPhone: schema.students.studentPhone,

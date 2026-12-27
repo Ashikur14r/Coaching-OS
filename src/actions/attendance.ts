@@ -187,6 +187,9 @@ export async function submitAttendanceAction(
   revalidatePath("/admin/attendance");
   revalidatePath("/teacher");
   revalidatePath("/teacher/attendance");
+  revalidatePath("/guardian");
+  revalidatePath("/guardian/attendance");
+  revalidatePath("/guardian/reports");
 
   return { success: "হাজিরা জমা হয়েছে ✓" };
 }
@@ -349,6 +352,9 @@ export async function correctAttendanceAction(
   revalidatePath("/admin/attendance");
   revalidatePath("/teacher");
   revalidatePath("/teacher/attendance");
+  revalidatePath("/guardian");
+  revalidatePath("/guardian/attendance");
+  revalidatePath("/guardian/reports");
 
   return { success: `হাজিরা সংশোধন সংরক্ষণ হয়েছে (${changes.length} জন) ✓` };
 }

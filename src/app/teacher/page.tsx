@@ -11,7 +11,10 @@ import {
 } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/guards";
 import { toBanglaDigits } from "@/lib/bangla";
-import { getAccessibleBatchesForAttendance } from "@/services/attendance";
+import {
+  getAccessibleBatchesForAttendance,
+  getTodaySubmittedBatchIds,
+} from "@/services/attendance";
 
 export default async function TeacherDashboardPage() {
   const { user, membership } = await requireRole(["teacher"]);
@@ -19,6 +22,10 @@ export default async function TeacherDashboardPage() {
     membership.centerId,
     user.profileId,
     "teacher",
+  );
+  const submittedBatchIds = await getTodaySubmittedBatchIds(
+    membership.centerId,
+    batches.map((b) => b.id),
   );
 
   return (
@@ -55,20 +62,26 @@ export default async function TeacherDashboardPage() {
             />
           ) : (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {batches.map((batch) => (
-                <ActionCard
-                  key={batch.id}
-                  href={`/teacher/attendance?batch=${batch.id}`}
-                  title={`${batch.className} — ${batch.name}`}
-                  description={
-                    batch.defaultStartTime && batch.defaultEndTime
-                      ? `সময়: ${batch.defaultStartTime.slice(0, 5)} – ${batch.defaultEndTime.slice(0, 5)} • হাজিরা নিন`
-                      : "আজকের হাজিরা নিতে ট্যাপ করুন"
-                  }
-                  icon={ClipboardCheck}
-                  accent="present"
-                />
-              ))}
+              {batches.map((batch) => {
+                const isDoneToday = submittedBatchIds.has(batch.id);
+                return (
+                  <ActionCard
+                    key={batch.id}
+                    href={`/teacher/attendance?batch=${batch.id}`}
+                    title={`${batch.className} — ${batch.name}`}
+                    description={
+                      batch.defaultStartTime && batch.defaultEndTime
+                        ? `সময়: ${batch.defaultStartTime.slice(0, 5)} – ${batch.defaultEndTime.slice(0, 5)} • ${isDoneToday ? "আজকের হাজিরা দেখুন" : "হাজিরা নিন"}`
+                        : isDoneToday
+                          ? "আজকের হাজিরা জমা হয়েছে"
+                          : "আজকের হাজিরা নিতে ট্যাপ করুন"
+                    }
+                    icon={ClipboardCheck}
+                    badgeText={isDoneToday ? "সম্পন্ন ✓" : "বাকি"}
+                    accent={isDoneToday ? "present" : "pending"}
+                  />
+                );
+              })}
             </div>
           )}
         </section>

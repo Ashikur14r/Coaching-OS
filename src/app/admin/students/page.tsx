@@ -6,6 +6,7 @@ import {
 } from "@/actions/admin";
 import { StudentEditPanel } from "@/components/admin/student-edit-panel";
 import { CreateStudentForm } from "@/components/admin/student-form";
+import { ConfirmSubmitButton } from "@/components/design-system/confirm-submit-button";
 import { EmptyState } from "@/components/design-system/empty-state";
 import { StatusBadge } from "@/components/design-system/status-badge";
 import { AppShell } from "@/components/layout/app-shell";
@@ -50,7 +51,7 @@ export default async function AdminStudentsPage({
     ? allStudents.filter(
         (s) =>
           s.fullName.toLowerCase().includes(normalizedQuery) ||
-          s.rollNumber.toLowerCase().includes(normalizedQuery),
+          toEnglishDigits(s.rollNumber).toLowerCase().includes(normalizedQuery),
       )
     : allStudents;
 
@@ -211,6 +212,9 @@ export default async function AdminStudentsPage({
                         </div>
                         <CardDescription className="mt-1">
                           {student.className} • {student.batchName}
+                          {student.monthlyFee !== null
+                            ? ` • বেতন ৳${toBanglaDigits(student.monthlyFee)}/মাস`
+                            : ""}
                           {student.schoolName ? ` • ${student.schoolName}` : ""}
                         </CardDescription>
                       </div>
@@ -249,6 +253,7 @@ export default async function AdminStudentsPage({
                         defaultFullName={student.fullName}
                         defaultRollNumber={student.rollNumber}
                         defaultBatchId={student.batchId}
+                        defaultMonthlyFee={student.monthlyFee}
                         defaultSchoolName={student.schoolName ?? ""}
                         batches={batches}
                       />
@@ -285,15 +290,15 @@ export default async function AdminStudentsPage({
                           name="studentId"
                           value={student.id}
                         />
-                        <Button
-                          type="submit"
+                        <ConfirmSubmitButton
+                          confirmMessage={`আপনি কি নিশ্চিতভাবে "${student.fullName}"-কে তালিকা থেকে সরাতে চান?`}
                           variant="ghost"
                           size="sm"
                           className="text-status-absent-fg hover:bg-status-absent-bg"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                           <span>সরান</span>
-                        </Button>
+                        </ConfirmSubmitButton>
                       </form>
                     </div>
                   </CardContent>

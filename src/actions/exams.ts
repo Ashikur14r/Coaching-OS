@@ -39,6 +39,7 @@ function revalidateExamPaths(): void {
   revalidatePath("/teacher/exams");
   revalidatePath("/guardian");
   revalidatePath("/guardian/exams");
+  revalidatePath("/guardian/reports");
 }
 
 /* ============================================================================

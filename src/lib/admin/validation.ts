@@ -37,6 +37,22 @@ const optionalBdPhoneSchema = z
     "সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন",
   );
 
+const optionalMonthlyFeeSchema = z
+  .string()
+  .trim()
+  .optional()
+  .transform((val) => {
+    if (!val || val.length === 0) return null;
+    const cleaned = toEnglishDigits(val).replace(/,/g, "");
+    if (!/^\d+$/.test(cleaned)) return Number.NaN;
+    return Number.parseInt(cleaned, 10);
+  })
+  .refine(
+    (val) =>
+      val === null || (Number.isInteger(val) && val >= 0 && val <= 500000),
+    "মাসিক বেতন ০ থেকে ৫,০০,০০০ টাকার মধ্যে হতে হবে",
+  );
+
 export const updateCenterProfileSchema = z.object({
   name: z
     .string()
@@ -158,6 +174,7 @@ export const createStudentSchema = z.object({
     .string()
     .trim()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "সঠিক ভর্তির তারিখ দিন"),
+  monthlyFee: optionalMonthlyFeeSchema,
   status: z.enum(["active", "inactive"]).default("active"),
   gender: z
     .string()
@@ -221,6 +238,7 @@ export const updateStudentSchema = z.object({
     .max(30, "রোল নম্বর খুব বড় হয়েছে")
     .transform((v) => toEnglishDigits(v)),
   batchId: z.string().uuid("সঠিক ব্যাচ নির্বাচন করুন"),
+  monthlyFee: optionalMonthlyFeeSchema,
   schoolName: z
     .string()
     .trim()
