@@ -143,8 +143,8 @@ export function LoginForm() {
       </SubmitButton>
 
       <p className="rounded-xl bg-secondary/60 px-3.5 py-2.5 text-center text-xs leading-relaxed text-muted-foreground">
-        পাসওয়ার্ড ভুলে গেলে আপনার কোচিং সেন্টারের পরিচালকের সাথে যোগাযোগ করুন —
-        তিনি সাথে সাথে নতুন পাসওয়ার্ড দিতে পারবেন।
+        অভিভাবক ও শিক্ষকরা লগইন নম্বর ও পাসওয়ার্ড কোচিং সেন্টার থেকে সংগ্রহ
+        করুন। পাসওয়ার্ড ভুলে গেলে পরিচালকের সাথে যোগাযোগ করুন।
       </p>
 
       <div className="border-t border-border pt-4 text-center text-sm text-muted-foreground">

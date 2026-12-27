@@ -5,14 +5,14 @@ import { Button } from "@/components/ui/button";
 
 export function PrintReportButton() {
   return (
-    <Button
-      type="button"
-      onClick={() => window.print()}
-      className="no-print"
-      size="default"
-    >
-      <Printer className="h-5 w-5" aria-hidden="true" />
-      <span>প্রিন্ট / PDF সংরক্ষণ করুন</span>
-    </Button>
+    <div className="no-print flex flex-col items-start sm:items-end gap-1">
+      <Button type="button" onClick={() => window.print()} size="default">
+        <Printer className="h-5 w-5" aria-hidden="true" />
+        <span>PDF হিসেবে সেভ / প্রিন্ট করুন</span>
+      </Button>
+      <span className="text-[11px] font-medium text-muted-foreground">
+        ফোনে প্রিন্টার না থাকলেও Save as PDF বেছে সংরক্ষণ করতে পারবেন
+      </span>
+    </div>
   );
 }

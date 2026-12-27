@@ -27,7 +27,7 @@ export function LogoutButton() {
       ) : (
         <LogOut className="h-4 w-4" aria-hidden="true" />
       )}
-      <span className="hidden sm:inline">লগআউট</span>
+      <span className="text-xs sm:text-sm">লগআউট</span>
     </Button>
   );
 }

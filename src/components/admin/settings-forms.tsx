@@ -120,30 +120,19 @@ export function CreateClassForm() {
   return (
     <form ref={formRef} action={action} className="space-y-3">
       <ActionFeedback state={state} />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor="class-name">নতুন শ্রেণির নাম</Label>
-          <Input
-            id="class-name"
-            name="name"
-            placeholder="যেমন: নবম শ্রেণি, দশম শ্রেণি, এইচএসসি ১ম বর্ষ"
-            required
-          />
-          {state.fieldErrors?.name ? (
-            <p className="text-sm text-status-absent-fg">
-              {state.fieldErrors.name}
-            </p>
-          ) : null}
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="class-order">ক্রম নম্বর (ঐচ্ছিক)</Label>
-          <Input
-            id="class-order"
-            name="displayOrder"
-            inputMode="numeric"
-            placeholder="যেমন: ৯"
-          />
-        </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="class-name">নতুন শ্রেণির নাম</Label>
+        <Input
+          id="class-name"
+          name="name"
+          placeholder="যেমন: নবম শ্রেণি, দশম শ্রেণি, এইচএসসি ১ম বর্ষ"
+          required
+        />
+        {state.fieldErrors?.name ? (
+          <p className="text-sm text-status-absent-fg">
+            {state.fieldErrors.name}
+          </p>
+        ) : null}
       </div>
 
       <SubmitButton isPending={isPending} pendingLabel="যোগ হচ্ছে...">
@@ -233,6 +222,10 @@ export function CreateBatchForm({
           />
         </div>
       </div>
+
+      <p className="text-xs text-muted-foreground">
+        ক্লাসের সময় দিলে ক্লাস শেষ হওয়ার পর শিক্ষকের হাজিরা অটো লক হয়ে যাবে।
+      </p>
 
       <SubmitButton
         isPending={isPending}

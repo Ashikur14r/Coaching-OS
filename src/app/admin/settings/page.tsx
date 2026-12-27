@@ -1,4 +1,13 @@
-import { Download, Layers, Trash2, Building2, Clock } from "lucide-react";
+import Link from "next/link";
+import {
+  Download,
+  Layers,
+  Trash2,
+  Building2,
+  Clock,
+  UserCheck,
+  HeartHandshake,
+} from "lucide-react";
 import { deleteBatchAction, deleteClassAction } from "@/actions/admin";
 import {
   CenterProfileForm,
@@ -34,14 +43,30 @@ export default async function AdminSettingsPage() {
       showLogout
     >
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-extrabold text-foreground">
-            সেন্টার, শ্রেণি ও ব্যাচ ব্যবস্থাপনা
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            প্রথমে শ্রেণি ও ব্যাচ তৈরি করুন, তারপর শিক্ষক ও শিক্ষার্থী যুক্ত
-            করুন।
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-extrabold text-foreground">
+              সেন্টার, শ্রেণি ও ব্যাচ ব্যবস্থাপনা
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              প্রথমে শ্রেণি ও ব্যাচ তৈরি করুন, তারপর শিক্ষক ও শিক্ষার্থী যুক্ত
+              করুন।
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link href="/admin/teachers">
+                <UserCheck className="h-4 w-4" aria-hidden="true" />
+                <span>শিক্ষক</span>
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/admin/guardians">
+                <HeartHandshake className="h-4 w-4" aria-hidden="true" />
+                <span>অভিভাবক</span>
+              </Link>
+            </Button>
+          </div>
         </div>
 
         {/* 1. Center Profile */}

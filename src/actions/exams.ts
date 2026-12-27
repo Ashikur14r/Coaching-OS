@@ -429,8 +429,12 @@ export async function saveExamMarksAction(
   });
 
   revalidateExamPaths();
+  const baseMsg = `নম্বর সংরক্ষণ হয়েছে (${toBanglaDigits(validatedRows.length)} জন) ✓`;
   return {
-    success: `নম্বর সংরক্ষণ হয়েছে (${toBanglaDigits(validatedRows.length)} জন) ✓`,
+    success:
+      exam.status === "draft"
+        ? `${baseMsg} — অভিভাবকদের দেখাতে ওপরের 'ফলাফল প্রকাশ করুন' বাটনে চাপ দিন।`
+        : baseMsg,
   };
 }
 

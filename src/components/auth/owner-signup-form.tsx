@@ -45,7 +45,8 @@ export function OwnerSignupForm({
           required
         />
         <p className="text-xs text-muted-foreground">
-          কোচিংওএস থেকে পাওয়া এককালীন আমন্ত্রণ কোডটি দিন।
+          কোচিংওএস থেকে পাওয়া এককালীন আমন্ত্রণ কোডটি দিন। কোড না থাকলে কোচিংওএস
+          টিমের সাথে যোগাযোগ করুন।
         </p>
         {state.fieldErrors?.inviteCode ? (
           <p className="text-sm font-medium text-status-absent-fg">
