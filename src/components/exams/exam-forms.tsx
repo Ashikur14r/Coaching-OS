@@ -9,6 +9,7 @@ import {
   type ExamActionState,
 } from "@/actions/exams";
 import { SubmitButton } from "@/components/design-system/submit-button";
+import { DateInputBD } from "@/components/ui/date-input-bd";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toBanglaDigits } from "@/lib/bangla";
@@ -85,11 +86,10 @@ export function CreateExamForm({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="exam-date">পরীক্ষার তারিখ *</Label>
-          <Input
+          <Label htmlFor="exam-date">পরীক্ষার তারিখ (দিন-মাস-বছর) *</Label>
+          <DateInputBD
             id="exam-date"
             name="examDate"
-            type="date"
             defaultValue={todayIso}
             required
           />

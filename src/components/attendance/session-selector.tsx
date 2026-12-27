@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { DateInputBD } from "@/components/ui/date-input-bd";
 import { Label } from "@/components/ui/label";
 import type { AccessibleBatch } from "@/services/attendance";
 
@@ -59,11 +59,10 @@ export function SessionSelector({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="att-date">তারিখ</Label>
-            <Input
+            <Label htmlFor="att-date">তারিখ (দিন-মাস-বছর)</Label>
+            <DateInputBD
               id="att-date"
               name="date"
-              type="date"
               defaultValue={selectedDate}
               required
             />

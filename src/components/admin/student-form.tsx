@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { createStudentAction, type AdminActionState } from "@/actions/admin";
 import { SubmitButton } from "@/components/design-system/submit-button";
+import { DateInputBD } from "@/components/ui/date-input-bd";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -154,11 +155,10 @@ export function CreateStudentForm({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="student-admission">ভর্তির তারিখ *</Label>
-          <Input
+          <Label htmlFor="student-admission">ভর্তির তারিখ (দিন-মাস-বছর) *</Label>
+          <DateInputBD
             id="student-admission"
             name="admissionDate"
-            type="date"
             defaultValue={todayIso}
             required
           />
