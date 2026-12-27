@@ -103,6 +103,7 @@ export default async function AdminAttendancePage({
               <AttendanceSheet
                 key={`${sheet.batch.id}-${sheet.sessionDate}-${sheet.sessionNumber}-${sheet.existingSession?.id ?? "new"}`}
                 batchId={sheet.batch.id}
+                batchLabel={`${sheet.batch.className} — ${sheet.batch.name}`}
                 sessionDate={sheet.sessionDate}
                 sessionNumber={sheet.sessionNumber}
                 students={sheet.students}

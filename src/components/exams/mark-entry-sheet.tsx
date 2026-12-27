@@ -1,12 +1,16 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
-import { AlertCircle, CheckCircle2, Save, XCircle } from "lucide-react";
+import { AlertCircle, CheckCircle2, Save, Search, XCircle } from "lucide-react";
 import { saveExamMarksAction, type ExamActionState } from "@/actions/exams";
 import { SubmitButton } from "@/components/design-system/submit-button";
 import { Input } from "@/components/ui/input";
-import { toBanglaDigits } from "@/lib/bangla";
-import { evaluateMarkOutcome, formatCleanMarks } from "@/lib/exams/scoring";
+import { toBanglaDigits, toEnglishDigits } from "@/lib/bangla";
+import {
+  evaluateMarkOutcome,
+  formatCleanMarks,
+  parseAndValidateMark,
+} from "@/lib/exams/scoring";
 import { cn } from "@/lib/utils";
 
 const INITIAL: ExamActionState = {};
@@ -48,6 +52,7 @@ export function MarkEntrySheet({
     }
     return map;
   });
+  const [searchQuery, setSearchQuery] = useState("");
 
   const [state, action, isPending] = useActionState(
     saveExamMarksAction,
@@ -63,6 +68,38 @@ export function MarkEntrySheet({
       })),
     [students, rows],
   );
+
+  // Per-student real-time validation so teachers immediately see WHICH student has an invalid mark
+  const validationErrors = useMemo(() => {
+    const errors: Record<string, string> = {};
+    for (const st of students) {
+      const current = rows[st.studentId] ?? { rawMarks: "", isAbsent: false };
+      const check = parseAndValidateMark(
+        current.rawMarks,
+        current.isAbsent,
+        maxMarks,
+      );
+      if (!check.valid && check.error) {
+        errors[st.studentId] = check.error;
+      }
+    }
+    return errors;
+  }, [students, rows, maxMarks]);
+
+  const invalidStudents = useMemo(
+    () => students.filter((st) => Boolean(validationErrors[st.studentId])),
+    [students, validationErrors],
+  );
+
+  const filteredStudents = useMemo(() => {
+    const q = toEnglishDigits(searchQuery.trim()).toLowerCase();
+    if (!q) return students;
+    return students.filter(
+      (st) =>
+        st.fullName.toLowerCase().includes(q) ||
+        toEnglishDigits(st.rollNumber).toLowerCase().includes(q),
+    );
+  }, [students, searchQuery]);
 
   function updateMarks(studentId: string, rawMarks: string) {
     setRows((prev) => ({
@@ -103,6 +140,30 @@ export function MarkEntrySheet({
         <span>বাংলা বা ইংরেজি যেকোনো সংখ্যায় নম্বর লিখুন</span>
       </div>
 
+      {/* Inline Validation Summary pointing to exact students */}
+      {invalidStudents.length > 0 ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-xl border border-status-absent-border bg-status-absent-bg px-4 py-3 text-sm font-semibold text-status-absent-fg"
+        >
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+          <div>
+            <p>
+              {toBanglaDigits(invalidStudents.length)} জন শিক্ষার্থীর নম্বর সঠিক
+              নয় — সংরক্ষণ করার আগে ঠিক করুন:
+            </p>
+            <p className="mt-0.5 text-xs font-medium">
+              {invalidStudents
+                .map(
+                  (s) =>
+                    `${s.fullName} (রোল ${toBanglaDigits(s.rollNumber)})`,
+                )
+                .join(", ")}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       {state.error ? (
         <div
           role="alert"
@@ -123,91 +184,136 @@ export function MarkEntrySheet({
         </div>
       ) : null}
 
+      {/* Instant Student Search */}
+      {students.length > 5 ? (
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="নাম বা রোল লিখে শিক্ষার্থী খুঁজুন..."
+            aria-label="নম্বর এন্ট্রিতে শিক্ষার্থী খুঁজুন"
+            className="pl-10"
+          />
+        </div>
+      ) : null}
+
       <div className="space-y-2.5">
-        {students.map((st) => {
-          const current = rows[st.studentId] ?? {
-            rawMarks: "",
-            isAbsent: false,
-          };
-          const outcome = evaluateMarkOutcome(
-            current.rawMarks === "" ? null : current.rawMarks,
-            current.isAbsent,
-            passMarks,
-          );
+        {filteredStudents.length === 0 ? (
+          <p className="rounded-xl border border-border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
+            &ldquo;{searchQuery}&rdquo; নামে বা রোলে কোনো শিক্ষার্থী পাওয়া যায়নি।
+          </p>
+        ) : (
+          filteredStudents.map((st) => {
+            const current = rows[st.studentId] ?? {
+              rawMarks: "",
+              isAbsent: false,
+            };
+            const rowError = validationErrors[st.studentId];
+            const outcome = evaluateMarkOutcome(
+              current.rawMarks === "" ? null : current.rawMarks,
+              current.isAbsent,
+              passMarks,
+            );
 
-          return (
-            <div
-              key={st.studentId}
-              className={cn(
-                "flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3",
-                current.isAbsent
-                  ? "border-status-absent-border bg-status-absent-bg/30"
-                  : outcome === "failed"
-                    ? "border-status-pending-border bg-status-pending-bg/20"
-                    : "border-border bg-card",
-              )}
-            >
-              <div className="flex min-w-0 flex-1 items-center gap-3">
-                <span className="flex h-10 min-w-10 shrink-0 items-center justify-center rounded-xl bg-secondary px-2 text-sm font-extrabold">
-                  {toBanglaDigits(st.rollNumber)}
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-base font-bold text-foreground">
-                    {st.fullName}
-                  </p>
-                  {current.isAbsent ? (
-                    <p className="text-xs font-semibold text-status-absent-fg">
-                      পরীক্ষায় অনুপস্থিত
-                    </p>
-                  ) : current.rawMarks ? (
-                    <p className="text-xs text-muted-foreground">
-                      {formatCleanMarks(current.rawMarks)} / {maxMarks}
-                    </p>
-                  ) : null}
+            return (
+              <div
+                key={st.studentId}
+                className={cn(
+                  "rounded-2xl border-2 px-4 py-3 space-y-2",
+                  rowError
+                    ? "border-destructive bg-status-absent-bg/35"
+                    : current.isAbsent
+                      ? "border-status-absent-border bg-status-absent-bg/30"
+                      : outcome === "failed"
+                        ? "border-status-pending-border bg-status-pending-bg/20"
+                        : "border-border bg-card",
+                )}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <span className="flex h-10 min-w-10 shrink-0 items-center justify-center rounded-xl bg-secondary px-2 text-sm font-extrabold">
+                      {toBanglaDigits(st.rollNumber)}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-base font-bold text-foreground">
+                        {st.fullName}
+                      </p>
+                      {current.isAbsent ? (
+                        <p className="text-xs font-semibold text-status-absent-fg">
+                          পরীক্ষায় অনুপস্থিত
+                        </p>
+                      ) : !rowError && current.rawMarks ? (
+                        <p className="text-xs text-muted-foreground">
+                          {toBanglaDigits(formatCleanMarks(current.rawMarks))} /{" "}
+                          {toBanglaDigits(maxMarks)}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type="text"
+                      inputMode="decimal"
+                      aria-label={`${st.fullName}-এর নম্বর`}
+                      aria-invalid={Boolean(rowError)}
+                      placeholder={`০–${toBanglaDigits(maxMarks)}`}
+                      value={current.rawMarks}
+                      disabled={current.isAbsent}
+                      onChange={(e) => updateMarks(st.studentId, e.target.value)}
+                      className={cn(
+                        "w-24 text-center font-bold",
+                        rowError ? "border-destructive focus-visible:border-destructive" : "",
+                      )}
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => toggleAbsent(st.studentId)}
+                      aria-pressed={current.isAbsent}
+                      className={cn(
+                        "inline-flex min-h-12 items-center gap-1 rounded-xl border-2 px-3 text-sm font-bold transition-colors",
+                        current.isAbsent
+                          ? "border-status-absent-border bg-status-absent-bg text-status-absent-fg"
+                          : "border-border bg-secondary text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      <XCircle className="h-4 w-4" aria-hidden="true" />
+                      <span>অনুপস্থিত</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <div className="flex items-center gap-2">
-                <Input
-                  type="text"
-                  inputMode="decimal"
-                  aria-label={`${st.fullName}-এর নম্বর`}
-                  placeholder={`০–${toBanglaDigits(maxMarks)}`}
-                  value={current.rawMarks}
-                  disabled={current.isAbsent}
-                  onChange={(e) => updateMarks(st.studentId, e.target.value)}
-                  className="w-24 text-center font-bold"
-                />
-
-                <button
-                  type="button"
-                  onClick={() => toggleAbsent(st.studentId)}
-                  aria-pressed={current.isAbsent}
-                  className={cn(
-                    "inline-flex min-h-12 items-center gap-1 rounded-xl border-2 px-3 text-sm font-bold transition-colors",
-                    current.isAbsent
-                      ? "border-status-absent-border bg-status-absent-bg text-status-absent-fg"
-                      : "border-border bg-secondary text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  <XCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>অনুপস্থিত</span>
-                </button>
+                {rowError ? (
+                  <p className="flex items-center gap-1.5 text-xs font-bold text-status-absent-fg">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{rowError}</span>
+                  </p>
+                ) : null}
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
 
-      <SubmitButton
-        isPending={isPending}
-        pendingLabel="নম্বর সংরক্ষণ হচ্ছে..."
-        size="lg"
-        className="w-full"
-      >
-        <Save className="h-5 w-5" aria-hidden="true" />
-        <span>{subjectName}-এর নম্বর সংরক্ষণ করুন</span>
-      </SubmitButton>
+      {/* Sticky Save Bar for long mobile lists */}
+      <div className="sticky bottom-20 z-20 rounded-2xl border border-border bg-card/95 p-3 shadow-md backdrop-blur md:bottom-4">
+        <SubmitButton
+          isPending={isPending}
+          disabled={invalidStudents.length > 0}
+          pendingLabel="নম্বর সংরক্ষণ হচ্ছে..."
+          size="lg"
+          className="w-full"
+        >
+          <Save className="h-5 w-5" aria-hidden="true" />
+          <span>{subjectName}-এর নম্বর সংরক্ষণ করুন</span>
+        </SubmitButton>
+      </div>
     </form>
   );
 }

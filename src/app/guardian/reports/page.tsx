@@ -78,7 +78,10 @@ export default async function GuardianMonthlyReportPage({
       startDate: month.startDate,
       endDate: month.endDate,
     }),
-    getChildTeacherComments(membership.centerId, child.studentId, 10),
+    getChildTeacherComments(membership.centerId, child.studentId, 10, {
+      startDate: month.startDate,
+      endDate: month.endDate,
+    }),
   ]);
 
   const attSummary = summarizeAttendance(attendance);
@@ -301,7 +304,7 @@ export default async function GuardianMonthlyReportPage({
             </h2>
             {comments.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                এখনো কোনো মন্তব্য যুক্ত হয়নি।
+                {month.banglaLabel} মাসে কোনো শিক্ষকের মন্তব্য যুক্ত হয়নি।
               </p>
             ) : (
               <ul className="space-y-2">

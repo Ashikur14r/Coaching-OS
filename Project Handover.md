@@ -7,8 +7,8 @@
 **Target center size:** Approximately 50–100 students  
 **Primary interface language:** Bangla  
 **Development approach:** Hybrid (AI-assisted development with human understanding and review)  
-**Document status:** Initial Product & Technical Handover  
-**Version:** 1.0
+**Document status:** Pilot-Ready Product & Technical Handover  
+**Version:** 1.1
 
 ---
 
@@ -482,7 +482,7 @@ Use a modern, maintainable stack that supports a small team and fast MVP develop
 | Language | TypeScript |
 | Styling | Tailwind CSS |
 | UI components | shadcn/ui |
-| Database | PostgreSQL (provider TBD: Neon or Supabase — decision deferred to Phase 2) |
+| Database | PostgreSQL (Neon — AWS Asia Pacific Singapore; provider-agnostic via Drizzle ORM) |
 | ORM / Migrations | Drizzle ORM (provider-agnostic standard PostgreSQL) |
 | Authentication | Server-side session auth (Phone default + Email + Password, no SMS OTP in MVP; compatible with both Neon and Supabase) |
 | Hosting | Vercel |
@@ -994,12 +994,12 @@ Avoid committing unfinished or untested work directly to `main`.
 | Bangla-first UX | Defined |
 | MVP scope | Defined |
 | Technology stack | Selected |
-| Database architecture | Conceptual |
-| Detailed database schema | Not implemented |
-| UI design | Not finalized |
+| Database architecture | Implemented (18 multi-tenant tables + RLS) |
+| Detailed database schema | Implemented (Drizzle ORM migrations applied on Neon) |
+| UI design | Implemented (Bangla-first mobile-first cards & print report) |
 | Customer validation | Pending |
-| First paid pilot | Pending |
-| Coding | Ready to begin |
+| First paid pilot | Ready for onboarding (Live on Vercel: https://coaching-os-pi.vercel.app) |
+| Coding | MVP Complete (Phases 1–7) |
 
 ## Finalized decisions (from pre-coding alignment)
 

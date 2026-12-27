@@ -9,6 +9,7 @@ import {
   Award,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import { AdminSetupChecklist } from "@/components/admin/setup-checklist";
 import { ActionCard } from "@/components/design-system/action-card";
 import { StatCard } from "@/components/design-system/stat-card";
 import { StatusBadge } from "@/components/design-system/status-badge";
@@ -20,14 +21,15 @@ import {
 } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/guards";
 import { toBanglaDigits } from "@/lib/bangla";
-import { getAdminDashboardStats } from "@/services/admin";
+import { getAdminDashboardStats, getCenterProfile } from "@/services/admin";
 import { getTodayAttendanceOverview } from "@/services/attendance";
 
 export default async function AdminDashboardPage() {
   const { user, membership } = await requireRole(["admin"]);
-  const [stats, todayAttendance] = await Promise.all([
+  const [stats, todayAttendance, centerProfile] = await Promise.all([
     getAdminDashboardStats(membership.centerId),
     getTodayAttendanceOverview(membership.centerId),
+    getCenterProfile(membership.centerId),
   ]);
 
   return (
@@ -55,6 +57,15 @@ export default async function AdminDashboardPage() {
             </CardDescription>
           </CardHeader>
         </Card>
+
+        {/* Day-1 Guided Setup Checklist (auto-hides once all 5 steps are complete) */}
+        <AdminSetupChecklist
+          hasCenterAddressOrPhone={Boolean(centerProfile?.address)}
+          hasClassesAndBatches={stats.activeClasses > 0 && stats.activeBatches > 0}
+          hasTeachers={stats.activeTeachers > 0}
+          hasStudents={stats.activeStudents > 0}
+          hasGuardians={stats.totalGuardians > 0}
+        />
 
         {/* Live KPI Cards */}
         <section

@@ -224,14 +224,30 @@ export async function getChildPublishedExams(
 
 /**
  * Loads ONLY guardian-visible teacher comments (`isVisibleToGuardian = true`)
- * for an authorized linked child.
+ * for an authorized linked child. Optionally scoped to a specific date range
+ * (Asia/Dhaka month bounds) for monthly progress reports.
  */
 export async function getChildTeacherComments(
   centerId: string,
   authorizedStudentId: string,
   limit = 20,
+  dateRange?: { startDate: string; endDate: string },
 ) {
   const db = getDb();
+
+  const conditions = [
+    eq(schema.teacherComments.centerId, centerId),
+    eq(schema.teacherComments.studentId, authorizedStudentId),
+    eq(schema.teacherComments.isVisibleToGuardian, true),
+    isNull(schema.teacherComments.deletedAt),
+  ];
+
+  if (dateRange) {
+    const startTs = new Date(`${dateRange.startDate}T00:00:00+06:00`);
+    const endTs = new Date(`${dateRange.endDate}T23:59:59.999+06:00`);
+    conditions.push(gte(schema.teacherComments.createdAt, startTs));
+    conditions.push(lte(schema.teacherComments.createdAt, endTs));
+  }
 
   return db
     .select({
@@ -253,14 +269,7 @@ export async function getChildTeacherComments(
         inArray(schema.examinations.status, ["published"]),
       ),
     )
-    .where(
-      and(
-        eq(schema.teacherComments.centerId, centerId),
-        eq(schema.teacherComments.studentId, authorizedStudentId),
-        eq(schema.teacherComments.isVisibleToGuardian, true),
-        isNull(schema.teacherComments.deletedAt),
-      ),
-    )
+    .where(and(...conditions))
     .orderBy(desc(schema.teacherComments.createdAt))
     .limit(limit);
 }

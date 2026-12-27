@@ -3,9 +3,11 @@
 import { useActionState, useMemo, useState } from "react";
 import {
   AlertCircle,
+  ArrowLeft,
   CheckCircle2,
   Lock,
   Save,
+  Search,
   Send,
   XCircle,
 } from "lucide-react";
@@ -16,6 +18,7 @@ import {
 } from "@/actions/attendance";
 import { StatusBadge } from "@/components/design-system/status-badge";
 import { SubmitButton } from "@/components/design-system/submit-button";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,7 +26,12 @@ import {
   summarizeAttendance,
   type AttendanceStatus,
 } from "@/lib/attendance/rules";
-import { formatBanglaTime, toBanglaDigits } from "@/lib/bangla";
+import {
+  formatBanglaIsoDate,
+  formatBanglaTime,
+  toBanglaDigits,
+  toEnglishDigits,
+} from "@/lib/bangla";
 import { cn } from "@/lib/utils";
 import type { AttendanceSheetStudent } from "@/services/attendance";
 
@@ -31,6 +39,7 @@ const INITIAL: AttendanceActionState = {};
 
 interface AttendanceSheetProps {
   batchId: string;
+  batchLabel: string;
   sessionDate: string;
   sessionNumber: number;
   students: AttendanceSheetStudent[];
@@ -47,12 +56,14 @@ interface AttendanceSheetProps {
 
 /**
  * Ultra-simple 1-tap Bangla Attendance Sheet:
- * - All students default to Present ("উপস্থিত") on new sessions.
- * - Single tap on any student toggles Present (✓ green) <-> Absent (✗ red).
- * - Shows unmistakable lock state when Teacher edit deadline has passed.
+ * - Instant search by student name or roll (supports 50–100+ student batches on small phones).
+ * - Single tap toggles Present (✓ green) <-> Absent (✗ red).
+ * - 2-step confirmation review summary before final submission (shows absent student names!).
+ * - Sticky bottom submit bar for effortless thumb reach.
  */
 export function AttendanceSheet({
   batchId,
+  batchLabel,
   sessionDate,
   sessionNumber,
   students,
@@ -68,6 +79,8 @@ export function AttendanceSheet({
       return initial;
     },
   );
+  const [searchQuery, setSearchQuery] = useState("");
+  const [confirming, setConfirming] = useState(false);
 
   const isCorrection = existingSession !== null;
   const isLocked = existingSession !== null && !existingSession.canEdit;
@@ -88,8 +101,27 @@ export function AttendanceSheet({
 
   const summary = useMemo(() => summarizeAttendance(entries), [entries]);
 
+  const absentStudents = useMemo(
+    () =>
+      students.filter(
+        (st) => (statusMap[st.studentId] ?? "present") === "absent",
+      ),
+    [students, statusMap],
+  );
+
+  const filteredStudents = useMemo(() => {
+    const q = toEnglishDigits(searchQuery.trim()).toLowerCase();
+    if (!q) return students;
+    return students.filter(
+      (st) =>
+        st.fullName.toLowerCase().includes(q) ||
+        toEnglishDigits(st.rollNumber).toLowerCase().includes(q),
+    );
+  }, [students, searchQuery]);
+
   function toggleStudent(studentId: string) {
     if (isLocked) return;
+    setConfirming(false);
     setStatusMap((prev) => ({
       ...prev,
       [studentId]: prev[studentId] === "absent" ? "present" : "absent",
@@ -213,59 +245,85 @@ export function AttendanceSheet({
         </div>
       ) : null}
 
+      {/* Instant Student Search (helpful for 50–100 student batches on small phones) */}
+      {students.length > 5 ? (
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="নাম বা রোল লিখে দ্রুত খুঁজুন..."
+            aria-label="শিক্ষার্থী খুঁজুন"
+            className="pl-10"
+          />
+        </div>
+      ) : null}
+
       {/* 1-Tap Student List */}
       <div className="space-y-2.5">
-        {students.map((student) => {
-          const status = statusMap[student.studentId] ?? "present";
-          const isPresent = status === "present";
+        {filteredStudents.length === 0 ? (
+          <p className="rounded-xl border border-border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
+            &ldquo;{searchQuery}&rdquo; নামে বা রোলে কোনো শিক্ষার্থী পাওয়া যায়নি।
+          </p>
+        ) : (
+          filteredStudents.map((student) => {
+            const status = statusMap[student.studentId] ?? "present";
+            const isPresent = status === "present";
 
-          return (
-            <button
-              key={student.studentId}
-              type="button"
-              disabled={isLocked}
-              onClick={() => toggleStudent(student.studentId)}
-              aria-pressed={!isPresent}
-              className={cn(
-                "flex min-h-16 w-full items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                isPresent
-                  ? "border-status-present-border bg-card hover:bg-status-present-bg/20"
-                  : "border-status-absent-border bg-status-absent-bg/40 hover:bg-status-absent-bg/60",
-                isLocked ? "cursor-not-allowed opacity-85" : "active:scale-[0.99]",
-              )}
-            >
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-10 min-w-10 shrink-0 items-center justify-center rounded-xl bg-secondary px-2 text-sm font-extrabold text-foreground">
-                  {toBanglaDigits(student.rollNumber)}
-                </span>
-                <span className="truncate text-base font-bold text-foreground">
-                  {student.fullName}
-                </span>
-              </div>
-
-              <span
+            return (
+              <button
+                key={student.studentId}
+                type="button"
+                disabled={isLocked}
+                onClick={() => toggleStudent(student.studentId)}
+                aria-pressed={!isPresent}
                 className={cn(
-                  "inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm font-bold",
+                  "flex min-h-16 w-full items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isPresent
-                    ? "border-status-present-border bg-status-present-bg text-status-present-fg"
-                    : "border-status-absent-border bg-status-absent-bg text-status-absent-fg",
+                    ? "border-status-present-border bg-card hover:bg-status-present-bg/20"
+                    : "border-status-absent-border bg-status-absent-bg/40 hover:bg-status-absent-bg/60",
+                  isLocked
+                    ? "cursor-not-allowed opacity-85"
+                    : "active:scale-[0.99]",
                 )}
               >
-                {isPresent ? (
-                  <>
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    <span>উপস্থিত</span>
-                  </>
-                ) : (
-                  <>
-                    <XCircle className="h-4 w-4" aria-hidden="true" />
-                    <span>অনুপস্থিত</span>
-                  </>
-                )}
-              </span>
-            </button>
-          );
-        })}
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-10 min-w-10 shrink-0 items-center justify-center rounded-xl bg-secondary px-2 text-sm font-extrabold text-foreground">
+                    {toBanglaDigits(student.rollNumber)}
+                  </span>
+                  <span className="truncate text-base font-bold text-foreground">
+                    {student.fullName}
+                  </span>
+                </div>
+
+                <span
+                  className={cn(
+                    "inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm font-bold",
+                    isPresent
+                      ? "border-status-present-border bg-status-present-bg text-status-present-fg"
+                      : "border-status-absent-border bg-status-absent-bg text-status-absent-fg",
+                  )}
+                >
+                  {isPresent ? (
+                    <>
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                      <span>উপস্থিত</span>
+                    </>
+                  ) : (
+                    <>
+                      <XCircle className="h-4 w-4" aria-hidden="true" />
+                      <span>অনুপস্থিত</span>
+                    </>
+                  )}
+                </span>
+              </button>
+            );
+          })
+        )}
       </div>
 
       {/* Optional Correction Reason */}
@@ -282,7 +340,7 @@ export function AttendanceSheet({
         </Card>
       ) : null}
 
-      {/* Submit / Locked Footer */}
+      {/* 2-Step Confirmation Summary Card OR Sticky Submit Bar */}
       {isLocked ? (
         <div className="flex items-center justify-center gap-2 rounded-2xl border border-status-locked-border bg-status-locked-bg px-4 py-4 text-sm font-bold text-status-locked-fg">
           <Lock className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -291,28 +349,124 @@ export function AttendanceSheet({
             যোগাযোগ করুন।
           </span>
         </div>
+      ) : confirming ? (
+        <Card className="sticky bottom-20 z-20 border-2 border-primary bg-card shadow-lg md:bottom-4">
+          <CardContent className="pt-5 space-y-3.5">
+            <div className="space-y-1">
+              <p className="text-base font-extrabold text-foreground">
+                জমা দেওয়ার আগে একবার মিলিয়ে নিন
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {batchLabel} • {formatBanglaIsoDate(sessionDate)}
+                {sessionNumber > 1
+                  ? ` • সেশন ${toBanglaDigits(sessionNumber)}`
+                  : ""}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 rounded-xl bg-secondary/50 p-3 text-center text-sm">
+              <div>
+                <p className="text-xs text-muted-foreground">মোট</p>
+                <p className="font-extrabold">{toBanglaDigits(summary.total)}</p>
+              </div>
+              <div>
+                <p className="text-xs text-status-present-fg">উপস্থিত</p>
+                <p className="font-extrabold text-status-present-fg">
+                  {toBanglaDigits(summary.present)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-status-absent-fg">অনুপস্থিত</p>
+                <p className="font-extrabold text-status-absent-fg">
+                  {toBanglaDigits(summary.absent)}
+                </p>
+              </div>
+            </div>
+
+            {absentStudents.length === 0 ? (
+              <p className="rounded-xl bg-status-present-bg/50 px-3 py-2 text-sm font-semibold text-status-present-fg">
+                সব শিক্ষার্থী উপস্থিত ✓
+              </p>
+            ) : (
+              <div className="rounded-xl border border-status-absent-border bg-status-absent-bg/35 px-3 py-2 text-sm">
+                <p className="font-bold text-status-absent-fg">
+                  অনুপস্থিত ({toBanglaDigits(absentStudents.length)} জন):
+                </p>
+                <p className="mt-0.5 text-foreground">
+                  {absentStudents
+                    .map(
+                      (s) =>
+                        `${s.fullName} (রোল ${toBanglaDigits(s.rollNumber)})`,
+                    )
+                    .join(", ")}
+                </p>
+              </div>
+            )}
+
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <SubmitButton
+                isPending={isPending}
+                pendingLabel={
+                  isCorrection
+                    ? "সংশোধন সংরক্ষণ হচ্ছে..."
+                    : "হাজিরা জমা হচ্ছে..."
+                }
+                size="lg"
+                className="flex-1"
+              >
+                {isCorrection ? (
+                  <>
+                    <Save className="h-5 w-5" aria-hidden="true" />
+                    <span>হ্যাঁ, সংশোধন সংরক্ষণ করুন</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="h-5 w-5" aria-hidden="true" />
+                    <span>হ্যাঁ, চূড়ান্ত জমা দিন</span>
+                  </>
+                )}
+              </SubmitButton>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                disabled={isPending}
+                onClick={() => setConfirming(false)}
+              >
+                <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+                <span>ফিরে যান</span>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       ) : (
-        <SubmitButton
-          isPending={isPending}
-          pendingLabel={isCorrection ? "সংশোধন সংরক্ষণ হচ্ছে..." : "হাজিরা জমা হচ্ছে..."}
-          size="lg"
-          className="w-full"
-        >
-          {isCorrection ? (
-            <>
-              <Save className="h-5 w-5" aria-hidden="true" />
-              <span>সংশোধন সংরক্ষণ করুন</span>
-            </>
-          ) : (
-            <>
-              <Send className="h-5 w-5" aria-hidden="true" />
-              <span>
-                হাজিরা জমা দিন ({toBanglaDigits(summary.present)} উপস্থিত,{" "}
-                {toBanglaDigits(summary.absent)} অনুপস্থিত)
-              </span>
-            </>
-          )}
-        </SubmitButton>
+        <div className="sticky bottom-20 z-20 rounded-2xl border border-border bg-card/95 p-3 shadow-md backdrop-blur md:bottom-4">
+          <Button
+            type="button"
+            size="lg"
+            className="w-full"
+            onClick={() => setConfirming(true)}
+          >
+            {isCorrection ? (
+              <>
+                <Save className="h-5 w-5" aria-hidden="true" />
+                <span>
+                  সংশোধন যাচাই ও সংরক্ষণ করুন ({toBanglaDigits(summary.present)}{" "}
+                  উপস্থিত, {toBanglaDigits(summary.absent)} অনুপস্থিত)
+                </span>
+              </>
+            ) : (
+              <>
+                <Send className="h-5 w-5" aria-hidden="true" />
+                <span>
+                  হাজিরা যাচাই ও জমা দিন ({toBanglaDigits(summary.present)}{" "}
+                  উপস্থিত, {toBanglaDigits(summary.absent)} অনুপস্থিত)
+                </span>
+              </>
+            )}
+          </Button>
+        </div>
       )}
     </form>
   );
