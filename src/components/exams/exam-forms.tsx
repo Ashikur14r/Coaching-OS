@@ -113,37 +113,20 @@ export function CreateExamForm({
           ) : null}
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1.5">
-            <Label htmlFor="exam-max">পূর্ণমান *</Label>
-            <Input
-              id="exam-max"
-              name="maxMarks"
-              inputMode="numeric"
-              defaultValue="100"
-              required
-            />
-            {state.fieldErrors?.maxMarks ? (
-              <p className="text-sm text-status-absent-fg">
-                {state.fieldErrors.maxMarks}
-              </p>
-            ) : null}
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="exam-pass">পাশ নম্বর</Label>
-            <Input
-              id="exam-pass"
-              name="passMarks"
-              inputMode="numeric"
-              placeholder="৩৩"
-            />
-            {state.fieldErrors?.passMarks ? (
-              <p className="text-sm text-status-absent-fg">
-                {state.fieldErrors.passMarks}
-              </p>
-            ) : null}
-          </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="exam-max">পূর্ণমান *</Label>
+          <Input
+            id="exam-max"
+            name="maxMarks"
+            inputMode="numeric"
+            defaultValue="100"
+            required
+          />
+          {state.fieldErrors?.maxMarks ? (
+            <p className="text-sm text-status-absent-fg">
+              {state.fieldErrors.maxMarks}
+            </p>
+          ) : null}
         </div>
 
         <div className="space-y-1.5">
