@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowLeft,
@@ -87,6 +88,7 @@ export function AttendanceSheet({
   const [confirming, setConfirming] = useState(false);
   const [isEditingExisting, setIsEditingExisting] = useState(false);
   const [showSubmittedList, setShowSubmittedList] = useState(false);
+  const router = useRouter();
 
   const isSubmitted = existingSession !== null;
   const isLocked = existingSession !== null && !existingSession.canEdit;
@@ -95,6 +97,15 @@ export function AttendanceSheet({
     isSubmitted ? correctAttendanceAction : submitAttendanceAction,
     INITIAL,
   );
+
+  // Automatically close confirmation card & exit Edit Mode right after a successful save
+  useEffect(() => {
+    if (state.success) {
+      setConfirming(false);
+      setIsEditingExisting(false);
+      router.refresh();
+    }
+  }, [state.success, router]);
 
   const entries = useMemo(
     () =>
@@ -150,6 +161,19 @@ export function AttendanceSheet({
   if (isSubmitted && !isEditingExisting) {
     return (
       <div className="space-y-4">
+        {state.success ? (
+          <div
+            role="status"
+            className="flex items-start gap-2 rounded-xl border border-status-present-border bg-status-present-bg px-4 py-3 text-sm font-semibold text-status-present-fg"
+          >
+            <CheckCircle2
+              className="mt-0.5 h-5 w-5 shrink-0"
+              aria-hidden="true"
+            />
+            <span>{state.success}</span>
+          </div>
+        ) : null}
+
         <Card className="border-2 border-status-present-border bg-status-present-bg/35">
           <CardContent className="pt-6 pb-6 space-y-5 text-center">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-status-present-bg text-status-present-fg shadow-xs">
