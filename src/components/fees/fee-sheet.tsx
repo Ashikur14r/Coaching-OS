@@ -58,6 +58,12 @@ function FeeStudentCard({
   const [note, setNote] = useState(student.note ?? "");
 
   useEffect(() => {
+    if (defaultAmount.trim() !== "") {
+      setCustomAmount(null);
+    }
+  }, [defaultAmount]);
+
+  useEffect(() => {
     if (state.success) {
       router.refresh();
     }
@@ -66,9 +72,11 @@ function FeeStudentCard({
   const effectiveAmount =
     customAmount !== null
       ? customAmount
-      : student.amount > 0
-        ? String(student.amount)
-        : defaultAmount;
+      : defaultAmount.trim() !== ""
+        ? defaultAmount
+        : student.amount > 0
+          ? String(student.amount)
+          : "";
 
   if (student.status === "paid") {
     return (
