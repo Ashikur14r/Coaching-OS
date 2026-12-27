@@ -2,6 +2,7 @@ import {
   Award,
   ClipboardCheck,
   FileBarChart2,
+  KeyRound,
   MessageSquare,
   Users,
 } from "lucide-react";
@@ -233,6 +234,14 @@ export default async function GuardianDashboardPage({
             </CardContent>
           </Card>
         ) : null}
+        {/* Optional Password Change Link for Guardians */}
+        <ActionCard
+          href="/change-password"
+          title="পাসওয়ার্ড পরিবর্তন করুন (ঐচ্ছিক)"
+          description="চাইলে নিজের পছন্দের নতুন পাসওয়ার্ড সেট করে নিতে পারেন"
+          icon={KeyRound}
+          accent="primary"
+        />
       </div>
     </AppShell>
   );

@@ -288,7 +288,7 @@ export async function createTeacherAction(
         phone: parsed.data.phone,
         email: parsed.data.email ?? null,
         passwordHash,
-        mustChangePassword: true,
+        mustChangePassword: false,
         isActive: true,
       })
       .returning({ id: schema.profiles.id });
@@ -636,7 +636,7 @@ export async function createAndLinkGuardianAction(
         phone: parsed.data.phone,
         email: parsed.data.email ?? null,
         passwordHash,
-        mustChangePassword: true,
+        mustChangePassword: false,
         isActive: true,
       })
       .returning({ id: schema.profiles.id });
@@ -922,7 +922,7 @@ export async function resetMemberPasswordAction(
       .update(schema.profiles)
       .set({
         passwordHash: newHash,
-        mustChangePassword: true,
+        mustChangePassword: expectedRole === "teacher",
         updatedAt: now,
       })
       .where(eq(schema.profiles.id, target.profileId));

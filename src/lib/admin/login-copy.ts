@@ -32,7 +32,9 @@ export function formatLoginShareMessage(info: LoginShareInfo): string {
   lines.push(
     `প্রাথমিক পাসওয়ার্ড: ${info.initialPassword}`,
     "",
-    "প্রথমবার লগইন করার পর নিজের পছন্দের নতুন পাসওয়ার্ড সেট করে নিন।",
+    info.role === "guardian"
+      ? "চাইলে লগইন করার পর যেকোনো সময় নিজের পছন্দের নতুন পাসওয়ার্ড পরিবর্তন করে নিতে পারবেন।"
+      : "প্রথমবার লগইন করার পর নিজের পছন্দের নতুন পাসওয়ার্ড সেট করে নিন।",
   );
 
   return lines.join("\n");

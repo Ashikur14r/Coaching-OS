@@ -1,6 +1,8 @@
-import { KeyRound } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, KeyRound } from "lucide-react";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -8,10 +10,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { requireAuth } from "@/lib/auth/guards";
+import { getRoleHomePath, requireAuth } from "@/lib/auth/guards";
 
 export default async function ChangePasswordPage() {
   const user = await requireAuth();
+  const homePath = user.activeMembership
+    ? getRoleHomePath(user.activeMembership.role)
+    : "/";
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-background px-4 py-8">
@@ -39,8 +44,16 @@ export default async function ChangePasswordPage() {
               নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-3">
             <ChangePasswordForm />
+            {!user.mustChangePassword ? (
+              <Button asChild variant="outline" className="w-full">
+                <Link href={homePath}>
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  <span>মূল পাতায় ফিরে যান</span>
+                </Link>
+              </Button>
+            ) : null}
           </CardContent>
         </Card>
       </div>
