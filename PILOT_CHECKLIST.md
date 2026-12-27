@@ -5,7 +5,8 @@
 2. **Environment Variables** সেট করুন:
    - `DATABASE_URL` = আপনার Neon Singapore PostgreSQL Connection String
    - `SESSION_SECRET` = কমপক্ষে ৩২ অক্ষরের র‍্যান্ডম সিক্রেট (`openssl rand -hex 32`)
-   - `NEXT_PUBLIC_APP_URL` = আপনার Vercel URL (যেমন: `https://coaching-os.vercel.app`)
+   - `PLATFORM_ADMIN_KEY` = প্ল্যাটফর্ম মালিকের গোপন কী (কমপক্ষে ১২ অক্ষর — `/platform/invites` প্যানেল খোলার জন্য)
+   - `NEXT_PUBLIC_APP_URL` = আপনার Vercel URL (যেমন: `https://coaching-os-pi.vercel.app`)
    - `NODE_ENV` = `production`
 3. Deploy শেষ হলে `https://<your-domain>/api/health` ওপেন করে দেখুন `{"status":"ok","database":"connected"}` আসছে কিনা।
 

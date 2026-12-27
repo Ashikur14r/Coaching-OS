@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, isNull, or } from "drizzle-orm";
+import { and, eq, gt, isNull, or } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb, schema } from "@/db";
@@ -168,6 +168,7 @@ export async function ownerSignupAction(
   formData: FormData,
 ): Promise<AuthActionState> {
   const raw = {
+    inviteCode: String(formData.get("inviteCode") ?? ""),
     fullName: String(formData.get("fullName") ?? ""),
     centerName: String(formData.get("centerName") ?? ""),
     phone: String(formData.get("phone") ?? ""),
@@ -236,48 +237,87 @@ export async function ownerSignupAction(
 
   const passwordHash = await hashPassword(parsed.data.password);
   const slug = generateCenterSlug(parsed.data.centerName);
+  const now = new Date();
 
-  const createdProfileId = await db.transaction(async (tx) => {
-    const [newProfile] = await tx
-      .insert(schema.profiles)
-      .values({
-        fullName: parsed.data.fullName,
-        phone: normalizedPhone,
-        email: parsed.data.email ?? null,
-        passwordHash,
-        mustChangePassword: false,
+  let createdProfileId: string;
+  try {
+    createdProfileId = await db.transaction(async (tx) => {
+      const [newProfile] = await tx
+        .insert(schema.profiles)
+        .values({
+          fullName: parsed.data.fullName,
+          phone: normalizedPhone,
+          email: parsed.data.email ?? null,
+          passwordHash,
+          mustChangePassword: false,
+          isActive: true,
+        })
+        .returning({ id: schema.profiles.id });
+
+      if (!newProfile) {
+        throw new Error("Failed to create owner profile");
+      }
+
+      const [newCenter] = await tx
+        .insert(schema.coachingCenters)
+        .values({
+          name: parsed.data.centerName,
+          slug,
+          phone: normalizedPhone,
+          ownerProfileId: newProfile.id,
+          isActive: true,
+        })
+        .returning({ id: schema.coachingCenters.id });
+
+      if (!newCenter) {
+        throw new Error("Failed to create coaching center");
+      }
+
+      // Atomically claim the single-use invite code inside the same transaction.
+      // Prevents race conditions: at most ONE coaching center can ever redeem a code.
+      const [claimedInvite] = await tx
+        .update(schema.centerInvites)
+        .set({
+          usedAt: now,
+          usedByCenterId: newCenter.id,
+        })
+        .where(
+          and(
+            eq(schema.centerInvites.code, parsed.data.inviteCode),
+            isNull(schema.centerInvites.usedAt),
+            isNull(schema.centerInvites.revokedAt),
+            or(
+              isNull(schema.centerInvites.expiresAt),
+              gt(schema.centerInvites.expiresAt, now),
+            ),
+          ),
+        )
+        .returning({ id: schema.centerInvites.id });
+
+      if (!claimedInvite) {
+        throw new Error("INVALID_OR_USED_INVITE");
+      }
+
+      await tx.insert(schema.centerMembers).values({
+        centerId: newCenter.id,
+        profileId: newProfile.id,
+        role: "admin",
         isActive: true,
-      })
-      .returning({ id: schema.profiles.id });
+      });
 
-    if (!newProfile) {
-      throw new Error("Failed to create owner profile");
-    }
-
-    const [newCenter] = await tx
-      .insert(schema.coachingCenters)
-      .values({
-        name: parsed.data.centerName,
-        slug,
-        phone: normalizedPhone,
-        ownerProfileId: newProfile.id,
-        isActive: true,
-      })
-      .returning({ id: schema.coachingCenters.id });
-
-    if (!newCenter) {
-      throw new Error("Failed to create coaching center");
-    }
-
-    await tx.insert(schema.centerMembers).values({
-      centerId: newCenter.id,
-      profileId: newProfile.id,
-      role: "admin",
-      isActive: true,
+      return newProfile.id;
     });
-
-    return newProfile.id;
-  });
+  } catch (err) {
+    if (err instanceof Error && err.message === "INVALID_OR_USED_INVITE") {
+      return {
+        fieldErrors: {
+          inviteCode:
+            "আমন্ত্রণ কোডটি সঠিক নয়, মেয়াদোত্তীর্ণ অথবা ইতিমধ্যে ব্যবহৃত হয়েছে।",
+        },
+      };
+    }
+    throw err;
+  }
 
   await createSession(createdProfileId);
   redirect("/admin");

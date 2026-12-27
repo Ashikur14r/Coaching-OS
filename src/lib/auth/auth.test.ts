@@ -1,4 +1,10 @@
 import { describe, expect, it } from "vitest";
+import {
+  computePlatformSessionSignature,
+  generateInviteCode,
+  normalizeInviteCode,
+  safeStringEqual,
+} from "@/lib/auth/invite";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import {
   generateSessionToken,
@@ -101,9 +107,10 @@ describe("auth input validation (Bangla-first)", () => {
     ).toBe(false);
   });
 
-  it("validates owner signup and password confirmation", () => {
+  it("validates owner signup with required inviteCode and password confirmation", () => {
     expect(
       ownerSignupSchema.safeParse({
+        inviteCode: "cos-7k9p2m",
         fullName: "রহিম উদ্দিন",
         centerName: "প্রতিভা কোচিং",
         phone: "01712345678",
@@ -113,12 +120,33 @@ describe("auth input validation (Bangla-first)", () => {
     ).toBe(true);
 
     expect(
+      ownerSignupSchema.safeParse({
+        inviteCode: "",
+        fullName: "রহিম উদ্দিন",
+        centerName: "প্রতিভা কোচিং",
+        phone: "01712345678",
+        password: "StrongPassword123",
+      }).success,
+    ).toBe(false);
+
+    expect(
       changePasswordSchema.safeParse({
         currentPassword: "oldPassword",
         newPassword: "newPassword123",
         confirmPassword: "mismatchPassword",
       }).success,
     ).toBe(false);
+  });
+
+  it("generates unambiguous invite codes and HMAC platform signatures", () => {
+    const code = generateInviteCode();
+    expect(code).toMatch(/^COS-[A-Z2-9]{6}$/);
+    expect(normalizeInviteCode("  cos-7k9p2m  ")).toBe("COS-7K9P2M");
+
+    const sig1 = computePlatformSessionSignature("super-secret-key-123");
+    const sig2 = computePlatformSessionSignature("super-secret-key-123");
+    expect(safeStringEqual(sig1, sig2)).toBe(true);
+    expect(safeStringEqual(sig1, "wrong-signature")).toBe(false);
   });
 });
 

@@ -11,11 +11,17 @@ import {
 import { getRoleHomePath } from "@/lib/auth/guards";
 import { getCurrentSession } from "@/lib/auth/session";
 
-export default async function SignupPage() {
+interface SignupPageProps {
+  searchParams: Promise<{ code?: string }>;
+}
+
+export default async function SignupPage({ searchParams }: SignupPageProps) {
   const session = await getCurrentSession();
   if (session?.activeMembership) {
     redirect(getRoleHomePath(session.activeMembership.role));
   }
+  const params = await searchParams;
+  const defaultInviteCode = (params.code ?? "").trim().toUpperCase();
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-background px-4 py-8">
@@ -40,7 +46,7 @@ export default async function SignupPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <OwnerSignupForm />
+            <OwnerSignupForm defaultInviteCode={defaultInviteCode} />
           </CardContent>
         </Card>
       </div>

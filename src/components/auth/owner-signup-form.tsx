@@ -10,7 +10,11 @@ import { Label } from "@/components/ui/label";
 
 const INITIAL_STATE: AuthActionState = {};
 
-export function OwnerSignupForm() {
+export function OwnerSignupForm({
+  defaultInviteCode = "",
+}: {
+  defaultInviteCode?: string;
+}) {
   const [showPassword, setShowPassword] = useState(false);
   const [state, formAction, isPending] = useActionState(
     ownerSignupAction,
@@ -28,6 +32,27 @@ export function OwnerSignupForm() {
           <span>{state.error}</span>
         </div>
       ) : null}
+
+      <div className="space-y-1.5">
+        <Label htmlFor="inviteCode">আমন্ত্রণ কোড (Invite Code) *</Label>
+        <Input
+          id="inviteCode"
+          name="inviteCode"
+          type="text"
+          defaultValue={defaultInviteCode}
+          placeholder="যেমন: COS-7K9P2M"
+          className="uppercase tracking-wider font-bold"
+          required
+        />
+        <p className="text-xs text-muted-foreground">
+          কোচিংওএস থেকে পাওয়া এককালীন আমন্ত্রণ কোডটি দিন।
+        </p>
+        {state.fieldErrors?.inviteCode ? (
+          <p className="text-sm font-medium text-status-absent-fg">
+            {state.fieldErrors.inviteCode}
+          </p>
+        ) : null}
+      </div>
 
       <div className="space-y-1.5">
         <Label htmlFor="centerName">কোচিং সেন্টারের নাম</Label>

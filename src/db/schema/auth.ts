@@ -124,3 +124,30 @@ export const centerMembers = pgTable(
     index("center_members_profile_idx").on(table.profileId),
   ],
 );
+
+/**
+ * 5. center_invites — Single-use B2B invite codes issued by the platform owner.
+ * Each code can create at most ONE coaching center (enforced atomically in SQL).
+ */
+export const centerInvites = pgTable(
+  "center_invites",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    code: text("code").notNull(),
+    note: text("note"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    usedByCenterId: uuid("used_by_center_id").references(
+      () => coachingCenters.id,
+      { onDelete: "set null" },
+    ),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("center_invites_code_unique_idx").on(table.code),
+    index("center_invites_used_at_idx").on(table.usedAt),
+  ],
+);

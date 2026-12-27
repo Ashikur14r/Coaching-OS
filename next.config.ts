@@ -40,7 +40,7 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
-        source: "/(admin|teacher|guardian|api)(.*)",
+        source: "/(admin|teacher|guardian|platform|api)(.*)",
         headers: privateNoIndexHeaders,
       },
     ];

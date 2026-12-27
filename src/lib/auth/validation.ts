@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeInviteCode } from "@/lib/auth/invite";
 import { normalizeBangladeshPhone } from "@/lib/phone";
 
 export const loginMethodSchema = z.enum(["phone", "email"]);
@@ -34,6 +35,12 @@ export const loginInputSchema = z
 
 export const ownerSignupSchema = z
   .object({
+    inviteCode: z
+      .string()
+      .trim()
+      .min(4, "কোচিং সেন্টার খুলতে বৈধ আমন্ত্রণ কোড দিন")
+      .max(32, "আমন্ত্রণ কোডটি সঠিক নয়")
+      .transform((val) => normalizeInviteCode(val)),
     fullName: z
       .string()
       .trim()
