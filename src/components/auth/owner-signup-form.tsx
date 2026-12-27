@@ -55,12 +55,12 @@ export function OwnerSignupForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="centerName">কোচিং সেন্টারের নাম</Label>
+        <Label htmlFor="centerName">কোচিং সেন্টার বা প্রাইভেট ব্যাচের নাম</Label>
         <Input
           id="centerName"
           name="centerName"
           type="text"
-          placeholder="যেমন: প্রতিভা কোচিং সেন্টার"
+          placeholder="যেমন: প্রতিভা কোচিং বা রহিম স্যার প্রাইভেট ব্যাচ"
           required
         />
         {state.fieldErrors?.centerName ? (

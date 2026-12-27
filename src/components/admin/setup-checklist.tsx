@@ -15,6 +15,7 @@ interface SetupStep {
   label: string;
   href: string;
   done: boolean;
+  optional?: boolean;
 }
 
 interface SetupChecklistProps {
@@ -26,8 +27,9 @@ interface SetupChecklistProps {
 }
 
 /**
- * Guided Day-1 onboarding checklist for new Coaching Center Owners.
- * Automatically hides itself once all 5 setup steps are completed.
+ * Guided Day-1 onboarding checklist for BOTH Coaching Centers and Solo Private Tutors.
+ * "Add Teacher" is marked optional so solo tutors who teach all batches themselves
+ * complete onboarding cleanly in 4 essential steps without needing dummy teacher accounts.
  */
 export function AdminSetupChecklist({
   hasCenterAddressOrPhone,
@@ -39,7 +41,7 @@ export function AdminSetupChecklist({
   const steps: SetupStep[] = [
     {
       id: "center",
-      label: "১. সেন্টারের ঠিকানা ও যোগাযোগের তথ্য দিন",
+      label: "১. সেন্টার বা প্রাইভেট ব্যাচের ঠিকানা ও তথ্য দিন",
       href: "/admin/settings",
       done: hasCenterAddressOrPhone,
     },
@@ -50,27 +52,29 @@ export function AdminSetupChecklist({
       done: hasClassesAndBatches,
     },
     {
-      id: "teachers",
-      label: "৩. শিক্ষক যুক্ত করুন ও ব্যাচ দিন",
-      href: "/admin/teachers",
-      done: hasTeachers,
-    },
-    {
       id: "students",
-      label: "৪. শিক্ষার্থী নিবন্ধন করুন",
+      label: "৩. শিক্ষার্থী নিবন্ধন করুন",
       href: "/admin/students",
       done: hasStudents,
     },
     {
       id: "guardians",
-      label: "৫. অভিভাবক যুক্ত করুন",
+      label: "৪. অভিভাবক যুক্ত করুন",
       href: "/admin/guardians",
       done: hasGuardians,
     },
+    {
+      id: "teachers",
+      label: "অতিরিক্ত শিক্ষক যুক্ত করুন (নিজেই পড়ালে দরকার নেই — ঐচ্ছিক)",
+      href: "/admin/teachers",
+      done: hasTeachers,
+      optional: true,
+    },
   ];
 
-  const completedCount = steps.filter((s) => s.done).length;
-  if (completedCount === steps.length) {
+  const requiredSteps = steps.filter((s) => !s.optional);
+  const completedRequired = requiredSteps.filter((s) => s.done).length;
+  if (completedRequired === requiredSteps.length) {
     return null;
   }
 
@@ -80,12 +84,13 @@ export function AdminSetupChecklist({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="text-lg">প্রথম দিনের সেটআপ চেকলিস্ট</CardTitle>
           <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">
-            {toBanglaDigits(completedCount)}/{toBanglaDigits(steps.length)}{" "}
-            সম্পন্ন
+            {toBanglaDigits(completedRequired)}/
+            {toBanglaDigits(requiredSteps.length)} মূল ধাপ সম্পন্ন
           </span>
         </div>
         <CardDescription>
-          নিচের ৫টি ধাপ শেষ করলেই আপনার কোচিং সেন্টার সম্পূর্ণ চালু হয়ে যাবে।
+          নিচের ৪টি মূল ধাপ শেষ করলেই আপনার সেন্টার বা প্রাইভেট ব্যাচ সম্পূর্ণ
+          চালু হয়ে যাবে।
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">
@@ -97,7 +102,9 @@ export function AdminSetupChecklist({
               "flex min-h-12 items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition-colors",
               step.done
                 ? "border-status-present-border bg-status-present-bg/35 text-status-present-fg"
-                : "border-border bg-secondary/40 text-foreground hover:border-primary/40 hover:bg-secondary",
+                : step.optional
+                  ? "border-dashed border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                  : "border-border bg-secondary/40 text-foreground hover:border-primary/40 hover:bg-secondary",
             )}
           >
             <span className="flex items-center gap-2.5">

@@ -306,15 +306,24 @@ export async function getTodayAttendanceOverview(centerId: string) {
 
   const [allBatches, todaySessions, todayRecords] = await Promise.all([
     db
-      .select({ id: schema.batches.id })
+      .select({
+        id: schema.batches.id,
+        name: schema.batches.name,
+        className: schema.classes.name,
+        defaultStartTime: schema.batches.defaultStartTime,
+        defaultEndTime: schema.batches.defaultEndTime,
+      })
       .from(schema.batches)
+      .innerJoin(schema.classes, eq(schema.batches.classId, schema.classes.id))
       .where(
         and(
           eq(schema.batches.centerId, centerId),
           eq(schema.batches.isActive, true),
           isNull(schema.batches.deletedAt),
+          isNull(schema.classes.deletedAt),
         ),
-      ),
+      )
+      .orderBy(asc(schema.classes.displayOrder), asc(schema.batches.name)),
 
     db
       .select({
@@ -350,9 +359,10 @@ export async function getTodayAttendanceOverview(centerId: string) {
   ]);
 
   const submittedBatchIds = new Set(todaySessions.map((s) => s.batchId));
-  const pendingBatches = allBatches.filter(
+  const pendingBatchList = allBatches.filter(
     (b) => !submittedBatchIds.has(b.id),
-  ).length;
+  );
+  const pendingBatches = pendingBatchList.length;
 
   let presentCount = 0;
   for (const r of todayRecords) {
@@ -364,6 +374,7 @@ export async function getTodayAttendanceOverview(centerId: string) {
     totalBatches: allBatches.length,
     submittedBatches: submittedBatchIds.size,
     pendingBatches,
+    pendingBatchList,
     totalMarked: todayRecords.length,
     presentCount,
     absentCount: todayRecords.length - presentCount,

@@ -56,7 +56,7 @@ export default async function HomePage() {
           <CardHeader className="space-y-3">
             <StatusBadge
               status="active"
-              labelOverride="ছোট কোচিং সেন্টারের জন্য সহজ বাংলা অ্যাপ"
+              labelOverride="ছোট কোচিং সেন্টার ও প্রাইভেট ব্যাচের জন্য সহজ বাংলা অ্যাপ"
             />
             <CardTitle className="text-2xl sm:text-4xl font-extrabold leading-tight">
               হাজিরা, পরীক্ষার ফল ও অভিভাবক যোগাযোগ — সব এক জায়গায়

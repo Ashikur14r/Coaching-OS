@@ -125,6 +125,37 @@ export default async function AdminDashboardPage() {
           />
         </div>
 
+        {/* 1-Tap Today's Pending Batches (super fast for solo tutors & multi-batch admins) */}
+        {todayAttendance.pendingBatchList.length > 0 ? (
+          <section aria-label="আজকের বাকি ব্যাচ" className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-lg font-bold text-foreground">
+                আজকের বাকি হাজিরা — ১ ট্যাপে নিন
+              </h2>
+              <span className="text-xs font-bold text-status-pending-fg">
+                {toBanglaDigits(todayAttendance.pendingBatchList.length)}টি ব্যাচ
+                বাকি
+              </span>
+            </div>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {todayAttendance.pendingBatchList.map((batch) => (
+                <ActionCard
+                  key={batch.id}
+                  href={`/admin/attendance?batch=${batch.id}`}
+                  title={`${batch.className} — ${batch.name}`}
+                  description={
+                    batch.defaultStartTime && batch.defaultEndTime
+                      ? `সময়: ${batch.defaultStartTime.slice(0, 5)} – ${batch.defaultEndTime.slice(0, 5)}`
+                      : "হাজিরা নিতে ট্যাপ করুন"
+                  }
+                  icon={ClipboardCheck}
+                  accent="pending"
+                />
+              ))}
+            </div>
+          </section>
+        ) : null}
+
         {/* Visual-First Management Shortcuts */}
         <section aria-label="প্রধান ব্যবস্থাপনা" className="space-y-3">
           <h2 className="text-lg font-bold text-foreground">
