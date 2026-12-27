@@ -6,9 +6,11 @@ import {
   ArrowLeft,
   CheckCircle2,
   Lock,
+  Pencil,
   Save,
   Search,
   Send,
+  X,
   XCircle,
 } from "lucide-react";
 import {
@@ -84,6 +86,9 @@ export function AttendanceSheet({
 
   const isCorrection = existingSession !== null;
   const isLocked = existingSession !== null && !existingSession.canEdit;
+  /** Submitted sessions open in calm read-only View Mode until user clicks "হাজিরা সংশোধন করুন" */
+  const [isEditingExisting, setIsEditingExisting] = useState(false);
+  const isReadOnly = isLocked || (isCorrection && !isEditingExisting);
 
   const [state, formAction, isPending] = useActionState(
     isCorrection ? correctAttendanceAction : submitAttendanceAction,
@@ -120,12 +125,22 @@ export function AttendanceSheet({
   }, [students, searchQuery]);
 
   function toggleStudent(studentId: string) {
-    if (isLocked) return;
+    if (isReadOnly) return;
     setConfirming(false);
     setStatusMap((prev) => ({
       ...prev,
       [studentId]: prev[studentId] === "absent" ? "present" : "absent",
     }));
+  }
+
+  function cancelEditing() {
+    const reset: Record<string, AttendanceStatus> = {};
+    for (const st of students) {
+      reset[st.studentId] = st.status;
+    }
+    setStatusMap(reset);
+    setConfirming(false);
+    setIsEditingExisting(false);
   }
 
   return (
@@ -164,40 +179,72 @@ export function AttendanceSheet({
         </Card>
       </div>
 
-      {/* Session Audit / Lock Banner */}
+      {/* Session Audit / Submitted Banner */}
       {existingSession ? (
         <div
           className={cn(
-            "flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-sm",
+            "rounded-2xl border-2 px-4 py-3.5 text-sm space-y-2.5",
             isLocked
               ? "border-status-locked-border bg-status-locked-bg text-status-locked-fg"
-              : "border-status-present-border bg-status-present-bg/40 text-foreground",
+              : "border-status-present-border bg-status-present-bg/45 text-foreground",
           )}
         >
-          <div className="space-y-0.5">
-            <p className="font-bold">
-              জমা দিয়েছেন: {existingSession.submittedByName}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              সর্বশেষ আপডেট: {existingSession.updatedByName} •{" "}
-              {new Intl.DateTimeFormat("bn-BD", {
-                dateStyle: "medium",
-                timeStyle: "short",
-                timeZone: "Asia/Dhaka",
-              }).format(new Date(existingSession.submittedAtIso))}
-              {!isLocked
-                ? ` • শিক্ষকের সংশোধনের শেষ সময়: ${formatBanglaTime(new Date(existingSession.editDeadlineIso))}`
-                : ""}
-            </p>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="space-y-0.5">
+              <p className="flex items-center gap-1.5 text-base font-extrabold text-status-present-fg">
+                <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span>এই ক্লাসের হাজিরা জমা দেওয়া হয়ে গেছে</span>
+              </p>
+              <p className="text-xs font-medium text-muted-foreground">
+                জমা দিয়েছেন: {existingSession.submittedByName} • সর্বশেষ আপডেট:{" "}
+                {existingSession.updatedByName} •{" "}
+                {new Intl.DateTimeFormat("bn-BD", {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                  timeZone: "Asia/Dhaka",
+                }).format(new Date(existingSession.submittedAtIso))}
+                {!isLocked
+                  ? ` • শিক্ষকের সংশোধনের শেষ সময়: ${formatBanglaTime(new Date(existingSession.editDeadlineIso))}`
+                  : ""}
+              </p>
+            </div>
+            {isLocked ? (
+              <StatusBadge
+                status="locked"
+                labelOverride="লক করা (শুধু পরিচালক)"
+              />
+            ) : (
+              <StatusBadge status="present" labelOverride="জমা সম্পন্ন ✓" />
+            )}
           </div>
-          {isLocked ? (
-            <StatusBadge
-              status="locked"
-              labelOverride="লক করা (শুধু পরিচালক)"
-            />
-          ) : (
-            <StatusBadge status="present" labelOverride="জমা দেওয়া আছে" />
-          )}
+
+          {!isLocked && !isEditingExisting ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setIsEditingExisting(true)}
+            >
+              <Pencil className="h-4 w-4" aria-hidden="true" />
+              <span>হাজিরা সংশোধন করুন</span>
+            </Button>
+          ) : !isLocked && isEditingExisting ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-card/80 px-3 py-2 text-xs font-semibold text-primary">
+              <span>
+                সংশোধন মোড চালু আছে — যে শিক্ষার্থীর অবস্থা বদলাতে চান তার ওপর
+                ট্যাপ করুন।
+              </span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={cancelEditing}
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+                <span>সংশোধন বাতিল</span>
+              </Button>
+            </div>
+          ) : null}
         </div>
       ) : (
         <div className="space-y-2">
@@ -278,7 +325,7 @@ export function AttendanceSheet({
               <button
                 key={student.studentId}
                 type="button"
-                disabled={isLocked}
+                disabled={isReadOnly}
                 onClick={() => toggleStudent(student.studentId)}
                 aria-pressed={!isPresent}
                 className={cn(
@@ -286,8 +333,8 @@ export function AttendanceSheet({
                   isPresent
                     ? "border-status-present-border bg-card hover:bg-status-present-bg/20"
                     : "border-status-absent-border bg-status-absent-bg/40 hover:bg-status-absent-bg/60",
-                  isLocked
-                    ? "cursor-not-allowed opacity-85"
+                  isReadOnly
+                    ? "cursor-default opacity-95"
                     : "active:scale-[0.99]",
                 )}
               >
@@ -326,8 +373,8 @@ export function AttendanceSheet({
         )}
       </div>
 
-      {/* Optional Correction Reason */}
-      {isCorrection && !isLocked ? (
+      {/* Optional Correction Reason (shown ONLY when explicitly in Edit Mode) */}
+      {isCorrection && isEditingExisting && !isLocked ? (
         <Card>
           <CardContent className="pt-4 space-y-1.5">
             <Label htmlFor="correction-reason">সংশোধনের কারণ (ঐচ্ছিক)</Label>
@@ -349,7 +396,7 @@ export function AttendanceSheet({
             যোগাযোগ করুন।
           </span>
         </div>
-      ) : confirming ? (
+      ) : isCorrection && !isEditingExisting ? null : confirming ? (
         <Card className="sticky bottom-20 z-20 border-2 border-primary bg-card shadow-lg md:bottom-4">
           <CardContent className="pt-5 space-y-3.5">
             <div className="space-y-1">
