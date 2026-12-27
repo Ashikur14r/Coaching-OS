@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, MessageSquarePlus, Plus } from "lucide-react";
 import {
   addExamSubjectAction,
@@ -47,26 +48,38 @@ export function CreateExamForm({
   classes,
   batches,
   todayIso,
+  onCreated,
 }: {
   role: "admin" | "teacher";
   classes: Array<{ id: string; name: string }>;
   batches: Array<{ id: string; classId: string; className: string; name: string }>;
   todayIso: string;
+  onCreated?: () => void;
 }) {
   const [selectedClassId, setSelectedClassId] = useState(
     classes[0]?.id ?? "",
   );
+  const formRef = useRef<HTMLFormElement>(null);
+  const router = useRouter();
   const [state, action, isPending] = useActionState(
     createExaminationAction,
     INITIAL,
   );
+
+  useEffect(() => {
+    if (state.success) {
+      formRef.current?.reset();
+      router.refresh();
+      onCreated?.();
+    }
+  }, [state.success, router, onCreated]);
 
   const classBatches = selectedClassId
     ? batches.filter((b) => b.classId === selectedClassId)
     : [];
 
   return (
-    <form action={action} className="space-y-4">
+    <form ref={formRef} action={action} className="space-y-4">
       <FeedbackBanner state={state} />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -75,7 +88,7 @@ export function CreateExamForm({
           <Input
             id="exam-title"
             name="title"
-            placeholder="যেমন: মাসিক মূল্যায়ন পরীক্ষা - জানুয়ারি"
+            placeholder="যেমন: সাপ্তাহিক পরীক্ষা ১"
             required
           />
           {state.fieldErrors?.title ? (
@@ -86,7 +99,55 @@ export function CreateExamForm({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="exam-date">পরীক্ষার তারিখ (দিন-মাস-বছর) *</Label>
+          <Label htmlFor="exam-subject">বিষয়ের নাম *</Label>
+          <Input
+            id="exam-subject"
+            name="subjectName"
+            placeholder="যেমন: গণিত, ইংরেজি"
+            required
+          />
+          {state.fieldErrors?.subjectName ? (
+            <p className="text-sm text-status-absent-fg">
+              {state.fieldErrors.subjectName}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="exam-max">পূর্ণমান *</Label>
+            <Input
+              id="exam-max"
+              name="maxMarks"
+              inputMode="numeric"
+              defaultValue="100"
+              required
+            />
+            {state.fieldErrors?.maxMarks ? (
+              <p className="text-sm text-status-absent-fg">
+                {state.fieldErrors.maxMarks}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="exam-pass">পাশ নম্বর</Label>
+            <Input
+              id="exam-pass"
+              name="passMarks"
+              inputMode="numeric"
+              placeholder="৩৩"
+            />
+            {state.fieldErrors?.passMarks ? (
+              <p className="text-sm text-status-absent-fg">
+                {state.fieldErrors.passMarks}
+              </p>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="exam-date">পরীক্ষার তারিখ *</Label>
           <DateInputBD
             id="exam-date"
             name="examDate"

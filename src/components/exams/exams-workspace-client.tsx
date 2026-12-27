@@ -19,7 +19,6 @@ import {
 import { EmptyState } from "@/components/design-system/empty-state";
 import { StatusBadge } from "@/components/design-system/status-badge";
 import {
-  AddSubjectForm,
   CreateExamForm,
   TeacherCommentForm,
 } from "@/components/exams/exam-forms";
@@ -84,9 +83,6 @@ export function ExamsWorkspaceClient({
 }: ExamsWorkspaceClientProps) {
   const [activeTab, setActiveTab] = useState<"marks" | "comments">("marks");
   const [showNewExam, setShowNewExam] = useState(exams.length === 0);
-  const [showAddSubject, setShowAddSubject] = useState(
-    Boolean(selectedExamDetail && selectedExamDetail.subjects.length === 0),
-  );
 
   const activeSubject =
     selectedExamDetail?.subjects.find(
@@ -209,6 +205,7 @@ export function ExamsWorkspaceClient({
                   classes={classes}
                   batches={batches}
                   todayIso={todayIso}
+                  onCreated={() => setShowNewExam(false)}
                 />
               </CardContent>
             </Card>
@@ -311,58 +308,34 @@ export function ExamsWorkspaceClient({
               </CardHeader>
 
               <CardContent className="space-y-4">
-                {/* Subject Pills + "+ বিষয়" Toggle */}
-                <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
-                  {selectedExamDetail.subjects.map((sub) => {
-                    const isCurrent =
-                      activeSubject?.examSubjectId === sub.examSubjectId;
-                    return (
-                      <Link
-                        key={sub.examSubjectId}
-                        href={`${basePath}?exam=${selectedExamDetail.exam.id}&subject=${sub.examSubjectId}`}
-                        className={cn(
-                          "rounded-full border px-3.5 py-1.5 text-sm font-bold transition-colors",
-                          isCurrent
-                            ? "border-primary bg-accent text-primary"
-                            : "border-border bg-card text-foreground hover:bg-secondary",
-                        )}
-                      >
-                        {sub.subjectName} ({toBanglaDigits(sub.maxMarks)})
-                      </Link>
-                    );
-                  })}
-
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setShowAddSubject((prev) => !prev)}
-                  >
-                    {showAddSubject ? (
-                      <>
-                        <X className="h-4 w-4" aria-hidden="true" />
-                        <span>বন্ধ</span>
-                      </>
-                    ) : (
-                      <>
-                        <Plus className="h-4 w-4" aria-hidden="true" />
-                        <span>বিষয় যোগ করুন</span>
-                      </>
-                    )}
-                  </Button>
-                </div>
-
-                {/* Collapsible Add Subject Form */}
-                {showAddSubject ? (
-                  <div className="rounded-2xl border border-border bg-secondary/35 p-4">
-                    <AddSubjectForm examinationId={selectedExamDetail.exam.id} />
+                {/* Only show subject tabs if an older exam has multiple subjects */}
+                {selectedExamDetail.subjects.length > 1 ? (
+                  <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                    {selectedExamDetail.subjects.map((sub) => {
+                      const isCurrent =
+                        activeSubject?.examSubjectId === sub.examSubjectId;
+                      return (
+                        <Link
+                          key={sub.examSubjectId}
+                          href={`${basePath}?exam=${selectedExamDetail.exam.id}&subject=${sub.examSubjectId}`}
+                          className={cn(
+                            "rounded-full border px-3.5 py-1.5 text-sm font-bold transition-colors",
+                            isCurrent
+                              ? "border-primary bg-accent text-primary"
+                              : "border-border bg-card text-foreground hover:bg-secondary",
+                          )}
+                        >
+                          {sub.subjectName} ({toBanglaDigits(sub.maxMarks)})
+                        </Link>
+                      );
+                    })}
                   </div>
                 ) : null}
 
                 {/* Direct Mark Entry Sheet */}
                 {selectedExamDetail.subjects.length === 0 ? (
                   <p className="rounded-xl bg-secondary/40 px-4 py-6 text-center text-sm text-muted-foreground">
-                    নম্বর দেওয়ার জন্য আগে একটি বিষয় (যেমন: গণিত) যোগ করুন।
+                    এই পরীক্ষায় কোনো বিষয় যুক্ত নেই। নতুন পরীক্ষা তৈরি করুন।
                   </p>
                 ) : selectedExamDetail.students.length === 0 ? (
                   <EmptyState

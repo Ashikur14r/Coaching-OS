@@ -53,6 +53,9 @@ export async function createExaminationAction(
 
   const parsed = createExaminationSchema.safeParse({
     title: String(formData.get("title") ?? ""),
+    subjectName: String(formData.get("subjectName") ?? ""),
+    maxMarks: String(formData.get("maxMarks") ?? ""),
+    passMarks: String(formData.get("passMarks") ?? ""),
     examDate: String(formData.get("examDate") ?? ""),
     classId: String(formData.get("classId") ?? ""),
     batchId: String(formData.get("batchId") ?? ""),
@@ -121,18 +124,62 @@ export async function createExaminationAction(
     }
   }
 
-  await db.insert(schema.examinations).values({
-    centerId: membership.centerId,
-    classId: parsed.data.classId,
-    batchId: parsed.data.batchId,
-    title: parsed.data.title,
-    examDate: parsed.data.examDate,
-    status: "draft",
-    createdBy: user.profileId,
+  await db.transaction(async (tx) => {
+    const [exam] = await tx
+      .insert(schema.examinations)
+      .values({
+        centerId: membership.centerId,
+        classId: parsed.data.classId,
+        batchId: parsed.data.batchId,
+        title: parsed.data.title,
+        examDate: parsed.data.examDate,
+        status: "draft",
+        createdBy: user.profileId,
+      })
+      .returning({ id: schema.examinations.id });
+
+    if (!exam) {
+      throw new Error("Failed to create examination");
+    }
+
+    let [subject] = await tx
+      .select({ id: schema.subjects.id })
+      .from(schema.subjects)
+      .where(
+        and(
+          eq(schema.subjects.centerId, membership.centerId),
+          eq(schema.subjects.name, parsed.data.subjectName),
+          isNull(schema.subjects.deletedAt),
+        ),
+      )
+      .limit(1);
+
+    if (!subject) {
+      const [createdSubject] = await tx
+        .insert(schema.subjects)
+        .values({
+          centerId: membership.centerId,
+          name: parsed.data.subjectName,
+        })
+        .returning({ id: schema.subjects.id });
+      subject = createdSubject;
+    }
+
+    if (!subject) {
+      throw new Error("Failed to resolve subject");
+    }
+
+    await tx.insert(schema.examSubjects).values({
+      centerId: membership.centerId,
+      examinationId: exam.id,
+      subjectId: subject.id,
+      maxMarks: parsed.data.maxMarks,
+      passMarks: parsed.data.passMarks,
+    });
   });
 
   revalidateExamPaths();
-  return { success: "নতুন পরীক্ষা (খসড়া) তৈরি হয়েছে ✓" };
+  return { success: "পরীক্ষা ও বিষয় তৈরি হয়েছে ✓ এখন নম্বর দিন।" };
 }
 
 /* ============================================================================

@@ -64,10 +64,13 @@ describe("Academic Zod schemas", () => {
     expect(invalid.success).toBe(false);
   });
 
-  it("validates examination creation and teacher comments", () => {
+  it("validates examination creation with bundled subject and teacher comments", () => {
     expect(
       createExaminationSchema.safeParse({
         title: "মাসিক পরীক্ষা - জানুয়ারি",
+        subjectName: "গণিত",
+        maxMarks: "১০০",
+        passMarks: "৩৩",
         examDate: "2026-12-27",
         classId: SAMPLE_UUID,
         batchId: "",
