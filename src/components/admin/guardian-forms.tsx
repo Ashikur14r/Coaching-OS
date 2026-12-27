@@ -1,7 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
-import { AlertCircle, CheckCircle2, Link2, UserPlus } from "lucide-react";
+import { useActionState, useMemo, useState } from "react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Link2,
+  Search,
+  UserPlus,
+} from "lucide-react";
 import {
   createAndLinkGuardianAction,
   linkExistingGuardianAction,
@@ -11,21 +17,147 @@ import { CopyLoginCard } from "@/components/admin/copy-login-card";
 import { SubmitButton } from "@/components/design-system/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { toBanglaDigits } from "@/lib/bangla";
+import { toBanglaDigits, toEnglishDigits } from "@/lib/bangla";
 
 const INITIAL: AdminActionState = {};
 
-interface StudentOption {
+export interface StudentOption {
   id: string;
   fullName: string;
   rollNumber: string;
+  className: string;
+  batchId: string;
   batchName: string;
+  hasGuardian: boolean;
 }
 
 interface GuardianOption {
   id: string;
   fullName: string;
   phone: string | null;
+}
+
+/**
+ * Easy student selector for 50–100+ student centers:
+ * Filter by Batch + instant Search by name/roll + option to show only unlinked students.
+ */
+function FilterableStudentSelect({
+  id,
+  name,
+  students,
+  defaultUnlinkedOnly = false,
+  error,
+}: {
+  id: string;
+  name: string;
+  students: StudentOption[];
+  defaultUnlinkedOnly?: boolean;
+  error?: string;
+}) {
+  const [batchFilter, setBatchFilter] = useState("");
+  const [query, setQuery] = useState("");
+  const [unlinkedOnly, setUnlinkedOnly] = useState(defaultUnlinkedOnly);
+
+  const uniqueBatches = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const s of students) {
+      if (!map.has(s.batchId)) {
+        map.set(s.batchId, `${s.className} — ${s.batchName}`);
+      }
+    }
+    return Array.from(map.entries()).map(([batchId, label]) => ({
+      batchId,
+      label,
+    }));
+  }, [students]);
+
+  const filtered = useMemo(() => {
+    const q = toEnglishDigits(query.trim()).toLowerCase();
+    return students.filter((s) => {
+      if (batchFilter && s.batchId !== batchFilter) return false;
+      if (unlinkedOnly && s.hasGuardian) return false;
+      if (
+        q &&
+        !s.fullName.toLowerCase().includes(q) &&
+        !toEnglishDigits(s.rollNumber).toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [students, batchFilter, query, unlinkedOnly]);
+
+  return (
+    <div className="space-y-2 rounded-2xl border border-border bg-secondary/35 p-3.5 sm:col-span-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Label htmlFor={id}>শিক্ষার্থী বাছাই করুন *</Label>
+        <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground cursor-pointer">
+          <input
+            type="checkbox"
+            checked={unlinkedOnly}
+            onChange={(e) => setUnlinkedOnly(e.target.checked)}
+            className="h-4 w-4 accent-primary"
+          />
+          <span>শুধু যাদের অভিভাবক নেই</span>
+        </label>
+      </div>
+
+      {/* Batch filter + Quick search */}
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <select
+          aria-label="ব্যাচ অনুযায়ী ফিল্টার"
+          value={batchFilter}
+          onChange={(e) => setBatchFilter(e.target.value)}
+          className="flex min-h-11 w-full rounded-xl border border-input bg-card px-3 text-sm font-medium text-foreground focus-visible:border-primary focus-visible:outline-none"
+        >
+          <option value="">সব ব্যাচ ({toBanglaDigits(students.length)} জন)</option>
+          {uniqueBatches.map((b) => (
+            <option key={b.batchId} value={b.batchId}>
+              {b.label}
+            </option>
+          ))}
+        </select>
+
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="নাম বা রোল লিখে খুঁজুন..."
+            className="min-h-11 pl-9 text-sm"
+          />
+        </div>
+      </div>
+
+      {/* Filtered Student Dropdown */}
+      <select
+        id={id}
+        name={name}
+        required
+        className="flex min-h-12 w-full rounded-xl border-2 border-input bg-card px-3.5 text-base font-semibold text-foreground focus-visible:border-primary focus-visible:outline-none"
+      >
+        <option value="">
+          {filtered.length === 0
+            ? "-- কোনো শিক্ষার্থী পাওয়া যায়নি --"
+            : `-- শিক্ষার্থী নির্বাচন করুন (${toBanglaDigits(filtered.length)} জন) --`}
+        </option>
+        {filtered.map((st) => (
+          <option key={st.id} value={st.id}>
+            {st.fullName} • রোল {toBanglaDigits(st.rollNumber)} ({st.className} —{" "}
+            {st.batchName}){st.hasGuardian ? "" : " [অভিভাবক নেই]"}
+          </option>
+        ))}
+      </select>
+
+      {error ? (
+        <p className="text-sm text-status-absent-fg">{error}</p>
+      ) : null}
+    </div>
+  );
 }
 
 export function CreateGuardianForm({
@@ -54,6 +186,14 @@ export function CreateGuardianForm({
         ) : null}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FilterableStudentSelect
+            id="guardian-student"
+            name="studentId"
+            students={students}
+            defaultUnlinkedOnly={students.some((s) => !s.hasGuardian)}
+            error={state.fieldErrors?.studentId}
+          />
+
           <div className="space-y-1.5">
             <Label htmlFor="guardian-name">অভিভাবকের পূর্ণ নাম *</Label>
             <Input
@@ -82,28 +222,6 @@ export function CreateGuardianForm({
             {state.fieldErrors?.phone ? (
               <p className="text-sm text-status-absent-fg">
                 {state.fieldErrors.phone}
-              </p>
-            ) : null}
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="guardian-student">শিক্ষার্থী বাছাই করুন *</Label>
-            <select
-              id="guardian-student"
-              name="studentId"
-              required
-              className="flex min-h-12 w-full rounded-xl border-2 border-input bg-card px-3.5 text-base text-foreground focus-visible:border-primary focus-visible:outline-none"
-            >
-              <option value="">-- শিক্ষার্থী নির্বাচন করুন --</option>
-              {students.map((st) => (
-                <option key={st.id} value={st.id}>
-                  {st.fullName} (রোল {toBanglaDigits(st.rollNumber)} • {st.batchName})
-                </option>
-              ))}
-            </select>
-            {state.fieldErrors?.studentId ? (
-              <p className="text-sm text-status-absent-fg">
-                {state.fieldErrors.studentId}
               </p>
             ) : null}
           </div>
@@ -140,7 +258,7 @@ export function CreateGuardianForm({
             ) : null}
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="guardian-email">ইমেইল (ঐচ্ছিক)</Label>
             <Input
               id="guardian-email"
@@ -198,7 +316,7 @@ export function LinkExistingGuardianForm({
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="link-guardian">বিদ্যমান অভিভাবক</Label>
           <select
@@ -211,23 +329,6 @@ export function LinkExistingGuardianForm({
             {guardians.map((g) => (
               <option key={g.id} value={g.id}>
                 {g.fullName} {g.phone ? `(${g.phone})` : ""}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="link-student">শিক্ষার্থী</Label>
-          <select
-            id="link-student"
-            name="studentId"
-            required
-            className="flex min-h-12 w-full rounded-xl border-2 border-input bg-card px-3 text-base text-foreground"
-          >
-            <option value="">-- শিক্ষার্থী বাছাই করুন --</option>
-            {students.map((st) => (
-              <option key={st.id} value={st.id}>
-                {st.fullName} (রোল {toBanglaDigits(st.rollNumber)})
               </option>
             ))}
           </select>
@@ -248,6 +349,13 @@ export function LinkExistingGuardianForm({
             <option value="অভিভাবক">অভিভাবক</option>
           </select>
         </div>
+
+        <FilterableStudentSelect
+          id="link-student"
+          name="studentId"
+          students={students}
+          defaultUnlinkedOnly={false}
+        />
       </div>
 
       <SubmitButton

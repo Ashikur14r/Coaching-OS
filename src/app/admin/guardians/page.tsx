@@ -33,7 +33,10 @@ export default async function AdminGuardiansPage() {
     id: s.id,
     fullName: s.fullName,
     rollNumber: s.rollNumber,
+    className: s.className,
+    batchId: s.batchId,
     batchName: s.batchName,
+    hasGuardian: s.guardians.length > 0,
   }));
 
   const guardianOptions = guardians.map((g) => ({
