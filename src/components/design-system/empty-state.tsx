@@ -23,12 +23,12 @@ export function EmptyState({
   return (
     <Card
       className={cn(
-        "flex flex-col items-center justify-center px-6 py-10 text-center",
+        "flex flex-col items-center justify-center border-dashed border-border/90 bg-card/75 px-6 py-10 text-center shadow-none",
         className,
       )}
     >
       <div
-        className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-muted-foreground"
+        className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-accent/70 text-primary ring-1 ring-inset ring-primary/15"
         aria-hidden="true"
       >
         <Icon className="h-8 w-8" />
