@@ -62,7 +62,7 @@ export function ActionCard({
             </span>
           ) : null}
         </div>
-        <p className="mt-0.5 text-[13px] text-muted-foreground line-clamp-2 leading-snug">
+        <p className="mt-1 text-sm text-muted-foreground line-clamp-2 leading-relaxed">
           {description}
         </p>
       </div>

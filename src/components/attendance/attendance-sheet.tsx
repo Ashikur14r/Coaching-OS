@@ -488,16 +488,25 @@ export function AttendanceSheet({
       {confirming ? (
         <Card className="sticky bottom-[72px] z-20 max-h-[75dvh] overflow-y-auto border-primary/40 bg-card shadow-[0_16px_48px_-12px_rgba(0,0,0,0.2)] md:bottom-4">
           <CardContent className="pt-5 space-y-3.5">
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <p className="text-base font-bold text-foreground">
                 জমা দেওয়ার আগে একবার মিলিয়ে নিন
               </p>
-              <p className="text-sm text-muted-foreground">
-                {batchLabel} • {formatBanglaIsoDate(sessionDate)}
-                {sessionNumber > 1
-                  ? ` • সেশন ${toBanglaDigits(sessionNumber)}`
-                  : ""}
-              </p>
+              <div className="rounded-xl bg-secondary/45 px-3 py-2 text-sm text-foreground space-y-0.5">
+                <p>
+                  <span className="font-medium text-muted-foreground">ব্যাচ: </span>
+                  <span className="font-bold">{batchLabel}</span>
+                </p>
+                <p>
+                  <span className="font-medium text-muted-foreground">তারিখ: </span>
+                  <span className="font-bold">
+                    {formatBanglaIsoDate(sessionDate)}
+                    {sessionNumber > 1
+                      ? ` • সেশন ${toBanglaDigits(sessionNumber)}`
+                      : ""}
+                  </span>
+                </p>
+              </div>
             </div>
 
             <div className="grid grid-cols-3 gap-2 rounded-2xl bg-secondary/60 p-3 text-center text-sm">

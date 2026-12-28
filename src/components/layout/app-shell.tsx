@@ -1,8 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GraduationCap } from "lucide-react";
+import { GraduationCap, MoreHorizontal, X } from "lucide-react";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { ROLE_NAV_ITEMS } from "@/components/layout/nav-config";
 import { ROLE_LABELS_BN, type UserRole } from "@/types/roles";
@@ -33,11 +34,37 @@ export function AppShell({
   navQuerySuffix = "",
 }: AppShellProps) {
   const pathname = usePathname();
+  const [moreOpen, setMoreOpen] = useState(false);
   const navItems = ROLE_NAV_ITEMS[role];
   const mobileNavItems = navItems.filter((item) => item.mobileVisible !== false);
+  const hiddenMobileItems = navItems.filter(
+    (item) => item.mobileVisible === false,
+  );
+  const hasMoreMenu = hiddenMobileItems.length > 0;
+  const mobileTabCount = mobileNavItems.length + (hasMoreMenu ? 1 : 0);
   const roleRoot = `/${role}`;
+  const isMoreActive = hiddenMobileItems.some((item) =>
+    item.href === roleRoot
+      ? pathname === roleRoot
+      : pathname.startsWith(item.href),
+  );
   const userInitial =
     userName?.trim().charAt(0) || ROLE_LABELS_BN[role].charAt(0);
+
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setMoreOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [moreOpen]);
 
   return (
     <div className="min-h-dvh bg-background text-foreground flex">
@@ -59,7 +86,7 @@ export function AppShell({
               <p className="truncate text-[15px] font-bold tracking-[-0.015em] text-foreground">
                 {centerName}
               </p>
-              <p className="text-[11px] font-medium text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 {ROLE_LABELS_BN[role]}
               </p>
             </div>
@@ -110,7 +137,7 @@ export function AppShell({
               <p className="truncate text-[13px] font-semibold text-foreground">
                 {userName ?? ROLE_LABELS_BN[role]}
               </p>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 কোচিংওএস • {ROLE_LABELS_BN[role]}
               </p>
             </div>
@@ -160,15 +187,77 @@ export function AppShell({
         </main>
       </div>
 
+      {/* Mobile "আরও" Bottom Sheet */}
+      {hasMoreMenu && moreOpen ? (
+        <div className="no-print md:hidden">
+          <div
+            className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[2px]"
+            aria-hidden="true"
+            onClick={() => setMoreOpen(false)}
+          />
+          <div
+            id="mobile-more-menu"
+            role="dialog"
+            aria-label="আরও মেনু"
+            className="fixed inset-x-3 bottom-[74px] z-50 rounded-[24px] border border-black/[0.08] bg-card/98 p-4 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.28)] backdrop-blur-xl"
+          >
+            <div className="mb-3 flex items-center justify-between px-1">
+              <p className="text-sm font-bold text-foreground">আরও মেনু</p>
+              <button
+                type="button"
+                onClick={() => setMoreOpen(false)}
+                aria-label="মেনু বন্ধ করুন"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <ul className="grid grid-cols-2 gap-2.5">
+              {hiddenMobileItems.map((item) => {
+                const Icon = item.icon;
+                const isActive =
+                  item.href === roleRoot
+                    ? pathname === roleRoot
+                    : pathname.startsWith(item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={`${item.href}${navQuerySuffix}`}
+                      aria-current={isActive ? "page" : undefined}
+                      onClick={() => setMoreOpen(false)}
+                      className={cn(
+                        "tactile flex min-h-14 items-center gap-3 rounded-2xl border px-3.5 py-2.5 text-sm font-semibold transition-colors",
+                        isActive
+                          ? "border-primary/30 bg-accent text-primary"
+                          : "border-border bg-secondary/45 text-foreground hover:bg-secondary",
+                      )}
+                    >
+                      <Icon
+                        className={cn(
+                          "h-5 w-5 shrink-0",
+                          isActive ? "text-primary" : "text-muted-foreground",
+                        )}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      ) : null}
+
       {/* Mobile Frosted iOS Tab Bar */}
       <nav
         aria-label="মোবাইল মেনু"
         className="no-print glass-bar fixed inset-x-0 bottom-0 z-30 border-t border-black/[0.08] pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <ul
-          className="grid h-[60px] items-stretch"
+          className="grid h-[64px] items-stretch"
           style={{
-            gridTemplateColumns: `repeat(${mobileNavItems.length}, minmax(0, 1fr))`,
+            gridTemplateColumns: `repeat(${mobileTabCount}, minmax(0, 1fr))`,
           }}
         >
           {mobileNavItems.map((item) => {
@@ -184,7 +273,7 @@ export function AppShell({
                   href={`${item.href}${navQuerySuffix}`}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "flex flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-semibold transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-90",
+                    "flex flex-1 flex-col items-center justify-center gap-0.5 px-1 text-xs font-semibold leading-tight transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-90",
                     isActive
                       ? "text-primary"
                       : "text-muted-foreground hover:text-foreground",
@@ -203,6 +292,33 @@ export function AppShell({
               </li>
             );
           })}
+
+          {hasMoreMenu ? (
+            <li className="flex">
+              <button
+                type="button"
+                onClick={() => setMoreOpen((prev) => !prev)}
+                aria-expanded={moreOpen}
+                aria-controls="mobile-more-menu"
+                className={cn(
+                  "flex flex-1 flex-col items-center justify-center gap-0.5 px-1 text-xs font-semibold leading-tight transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-90",
+                  moreOpen || isMoreActive
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <MoreHorizontal
+                  className={cn(
+                    "h-[22px] w-[22px] transition-transform duration-150",
+                    moreOpen || isMoreActive ? "scale-105" : "",
+                  )}
+                  strokeWidth={moreOpen || isMoreActive ? 2.25 : 1.75}
+                  aria-hidden="true"
+                />
+                <span className="truncate max-w-full">আরও</span>
+              </button>
+            </li>
+          ) : null}
         </ul>
       </nav>
     </div>

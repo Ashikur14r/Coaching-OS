@@ -160,7 +160,7 @@ export function ExamsWorkspaceClient({
                   <span>{exam.title}</span>
                   <span
                     className={cn(
-                      "rounded-full px-2 py-0.5 text-[11px]",
+                      "rounded-full px-2.5 py-0.5 text-xs",
                       isSelected
                         ? "bg-primary-foreground/20 text-primary-foreground"
                         : exam.status === "published"

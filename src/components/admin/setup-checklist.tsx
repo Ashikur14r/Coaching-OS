@@ -41,7 +41,7 @@ export function AdminSetupChecklist({
   const steps: SetupStep[] = [
     {
       id: "center",
-      label: "১. সেন্টার বা প্রাইভেট ব্যাচের ঠিকানা ও তথ্য দিন",
+      label: "১. সেন্টারের তথ্য পূরণ করুন",
       href: "/admin/settings",
       done: hasCenterAddressOrPhone,
     },
@@ -52,23 +52,23 @@ export function AdminSetupChecklist({
       done: hasClassesAndBatches,
     },
     {
+      id: "teachers",
+      label: "৩. শিক্ষক যুক্ত করুন (নিজেই পড়ালে ঐচ্ছিক)",
+      href: "/admin/teachers",
+      done: hasTeachers,
+      optional: true,
+    },
+    {
       id: "students",
-      label: "৩. শিক্ষার্থী নিবন্ধন করুন",
+      label: "৪. শিক্ষার্থী নিবন্ধন করুন",
       href: "/admin/students",
       done: hasStudents,
     },
     {
       id: "guardians",
-      label: "৪. অভিভাবক যুক্ত করুন",
+      label: "৫. অভিভাবক যুক্ত করুন",
       href: "/admin/guardians",
       done: hasGuardians,
-    },
-    {
-      id: "teachers",
-      label: "অতিরিক্ত শিক্ষক যুক্ত করুন (নিজেই পড়ালে দরকার নেই — ঐচ্ছিক)",
-      href: "/admin/teachers",
-      done: hasTeachers,
-      optional: true,
     },
   ];
 

@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Users, Power, Trash2, HeartHandshake, Search } from "lucide-react";
+import { Users, Power, Trash2, Search } from "lucide-react";
 import {
   softDeleteStudentAction,
   toggleStudentStatusAction,
 } from "@/actions/admin";
 import { StudentEditPanel } from "@/components/admin/student-edit-panel";
-import { CreateStudentForm } from "@/components/admin/student-form";
+import { StudentRegisterToggle } from "@/components/admin/student-register-toggle";
 import { ConfirmSubmitButton } from "@/components/design-system/confirm-submit-button";
 import { EmptyState } from "@/components/design-system/empty-state";
 import { StatusBadge } from "@/components/design-system/status-badge";
@@ -65,42 +65,12 @@ export default async function AdminStudentsPage({
       showLogout
     >
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-extrabold text-foreground">
-              শিক্ষার্থী নিবন্ধন ও তালিকা
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              নতুন শিক্ষার্থী ভর্তি করুন, নাম বা রোল দিয়ে খুঁজুন এবং তথ্য
-              হালনাগাদ করুন।
-            </p>
-          </div>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/admin/guardians">
-              <HeartHandshake className="h-4 w-4" aria-hidden="true" />
-              <span>অভিভাবক যুক্ত করুন</span>
-            </Link>
-          </Button>
-        </div>
-
-        {/* Register Student */}
-        <Card>
-          <CardHeader>
-            <CardTitle>নতুন শিক্ষার্থী ভর্তি করুন</CardTitle>
-            <CardDescription>
-              {batches.length === 0
-                ? "শিক্ষার্থী ভর্তি করার আগে ব্যবস্থাপনা পাতা থেকে শ্রেণি ও ব্যাচ তৈরি করুন।"
-                : "মূল তথ্যগুলো পূরণ করে এক ক্লিকে শিক্ষার্থী নিবন্ধন করুন।"}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <CreateStudentForm
-              classes={classes}
-              batches={batches}
-              todayIso={todayIso}
-            />
-          </CardContent>
-        </Card>
+        {/* Header + "+ নতুন শিক্ষার্থী" Toggleable Registration Form */}
+        <StudentRegisterToggle
+          classes={classes}
+          batches={batches}
+          todayIso={todayIso}
+        />
 
         {/* Search & Batch Filter */}
         <div className="space-y-3">
@@ -193,7 +163,7 @@ export default async function AdminStudentsPage({
             <EmptyState
               icon={Users}
               title="কোনো শিক্ষার্থী পাওয়া যায়নি"
-              description="উপরের ফর্ম থেকে নতুন শিক্ষার্থী নিবন্ধন করুন অথবা অন্য ব্যাচ বাছাই করুন।"
+              description="উপরের '+ নতুন শিক্ষার্থী' বাটনে ট্যাপ করে নিবন্ধন করুন অথবা অন্য ব্যাচ বাছাই করুন।"
             />
           ) : (
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">

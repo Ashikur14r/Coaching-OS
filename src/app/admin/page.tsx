@@ -50,9 +50,11 @@ export default async function AdminDashboardPage() {
           </span>
         </header>
 
-        {/* Day-1 Guided Setup Checklist (auto-hides once all 5 steps are complete) */}
+        {/* Day-1 Guided Setup Checklist (auto-hides once essential steps are complete) */}
         <AdminSetupChecklist
-          hasCenterAddressOrPhone={Boolean(centerProfile?.address)}
+          hasCenterAddressOrPhone={Boolean(
+            centerProfile?.address?.trim() || centerProfile?.phone?.trim(),
+          )}
           hasClassesAndBatches={stats.activeClasses > 0 && stats.activeBatches > 0}
           hasTeachers={stats.activeTeachers > 0}
           hasStudents={stats.activeStudents > 0}

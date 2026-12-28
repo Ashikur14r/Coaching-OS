@@ -66,14 +66,14 @@ export function StatCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          <p className="text-xs sm:text-[13px] font-medium text-muted-foreground">
+          <p className="text-[13px] sm:text-sm font-medium text-muted-foreground">
             {label}
           </p>
           <p className="text-2xl sm:text-[30px] font-bold tracking-[-0.025em] tabular-nums text-foreground leading-tight">
             {value}
           </p>
           {helperText ? (
-            <p className="text-xs text-muted-foreground leading-snug">
+            <p className="text-[13px] text-muted-foreground leading-snug">
               {helperText}
             </p>
           ) : null}

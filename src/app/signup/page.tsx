@@ -39,8 +39,8 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
               <h1 className="text-2xl font-bold tracking-[-0.025em] text-foreground">
                 নতুন কোচিং সেন্টার খুলুন
               </h1>
-              <p className="text-[13px] text-muted-foreground">
-                মাত্র ১ মিনিটে শুরু করুন—শিক্ষক ও অভিভাবকদের অ্যাকাউন্ট ভেতর
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                কয়েকটি সহজ ধাপেই শুরু করুন—শিক্ষক ও অভিভাবকদের অ্যাকাউন্ট ভেতর
                 থেকেই বানাতে পারবেন
               </p>
             </div>

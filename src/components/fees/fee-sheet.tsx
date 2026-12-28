@@ -16,6 +16,7 @@ import {
 } from "@/actions/fees";
 import { StatusBadge } from "@/components/design-system/status-badge";
 import { SubmitButton } from "@/components/design-system/submit-button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -53,18 +54,28 @@ function FeeStudentCard({
   defaultAmount: string;
 }) {
   const router = useRouter();
-  const [state, action] = useActionState(recordFeePaymentAction, initialState);
+  const [state, action, isPaying] = useActionState(
+    recordFeePaymentAction,
+    initialState,
+  );
   const [customAmount, setCustomAmount] = useState<string | null>(null);
   const [note, setNote] = useState(student.note ?? "");
+  const [confirmingPay, setConfirmingPay] = useState(false);
+  const [confirmingDue, setConfirmingDue] = useState(false);
+  const [clientError, setClientError] = useState<string | null>(null);
 
   useEffect(() => {
     if (defaultAmount.trim() !== "") {
       setCustomAmount(null);
+      setConfirmingPay(false);
+      setClientError(null);
     }
   }, [defaultAmount]);
 
   useEffect(() => {
     if (state.success) {
+      setConfirmingPay(false);
+      setClientError(null);
       router.refresh();
     }
   }, [state.success, router]);
@@ -106,30 +117,75 @@ function FeeStudentCard({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-status-present-border/50 pt-2 text-xs text-muted-foreground">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-status-present-border/50 pt-2.5 text-sm text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:text-sm">
             {student.paidAtIso ? (
               <span>তারিখ: {formatBanglaDate(new Date(student.paidAtIso))}</span>
             ) : null}
             {student.note ? <span>• {student.note}</span> : null}
           </div>
 
-          <form action={markFeeDueAction}>
-            <input type="hidden" name="studentId" value={student.studentId} />
-            <input type="hidden" name="feeMonth" value={feeMonth} />
-            <SubmitButton
+          {!confirmingDue ? (
+            <Button
+              type="button"
               variant="ghost"
               size="sm"
-              pendingLabel="আপডেট হচ্ছে..."
-              className="h-8 px-2.5 text-xs text-muted-foreground hover:text-status-absent-fg hover:bg-status-absent-bg"
+              onClick={() => setConfirmingDue(true)}
+              className="h-9 px-3 text-xs sm:text-sm text-muted-foreground hover:text-status-absent-fg hover:bg-status-absent-bg"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>বাকি করুন</span>
-            </SubmitButton>
-          </form>
+            </Button>
+          ) : null}
         </div>
+
+        {confirmingDue ? (
+          <div className="rounded-2xl border border-status-absent-border bg-status-absent-bg/45 p-3 space-y-2.5">
+            <p className="text-sm font-semibold text-status-absent-fg">
+              {student.fullName}-এর ৳{toBanglaDigits(student.amount)} পরিশোধিত
+              থেকে আবার &ldquo;বাকি আছে&rdquo; করবেন?
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <form action={markFeeDueAction}>
+                <input
+                  type="hidden"
+                  name="studentId"
+                  value={student.studentId}
+                />
+                <input type="hidden" name="feeMonth" value={feeMonth} />
+                <SubmitButton
+                  variant="destructive"
+                  size="sm"
+                  pendingLabel="আপডেট হচ্ছে..."
+                >
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  <span>হ্যাঁ, বাকি করুন</span>
+                </SubmitButton>
+              </form>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setConfirmingDue(false)}
+              >
+                বাতিল
+              </Button>
+            </div>
+          </div>
+        ) : null}
       </div>
     );
+  }
+
+  function handleRequestPayConfirm() {
+    const cleaned = toEnglishDigits(effectiveAmount).trim();
+    const numeric = Number(cleaned);
+    if (!cleaned || !Number.isFinite(numeric) || numeric <= 0) {
+      setClientError("সঠিক টাকার পরিমাণ লিখুন (যেমন: ১০০০)।");
+      return;
+    }
+    setClientError(null);
+    setConfirmingPay(true);
   }
 
   return (
@@ -143,7 +199,7 @@ function FeeStudentCard({
             <p className="truncate font-bold text-foreground">
               {student.fullName}
             </p>
-            <p className="text-xs font-medium text-muted-foreground">
+            <p className="text-xs sm:text-sm font-medium text-muted-foreground">
               {student.className} — {student.batchName}
             </p>
           </div>
@@ -152,68 +208,99 @@ function FeeStudentCard({
         <StatusBadge status="pending" labelOverride="বাকি আছে" />
       </div>
 
-      <form
-        action={action}
-        className="grid grid-cols-1 gap-2.5 sm:grid-cols-[140px_1fr_auto] sm:items-end"
-      >
+      <form action={action} className="space-y-3">
         <input type="hidden" name="studentId" value={student.studentId} />
         <input type="hidden" name="feeMonth" value={feeMonth} />
 
-        <div>
-          <Label
-            htmlFor={`amount-${student.studentId}`}
-            className="sr-only"
-          >
-            টাকার পরিমাণ
-          </Label>
-          <div className="relative">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-base font-bold text-muted-foreground">
-              ৳
-            </span>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[140px_1fr_auto] sm:items-end">
+          <div>
+            <Label htmlFor={`amount-${student.studentId}`} className="sr-only">
+              টাকার পরিমাণ
+            </Label>
+            <div className="relative">
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-base font-bold text-muted-foreground">
+                ৳
+              </span>
+              <Input
+                id={`amount-${student.studentId}`}
+                name="amount"
+                type="text"
+                inputMode="numeric"
+                required
+                placeholder="যেমন: ১০০০"
+                value={effectiveAmount}
+                onChange={(e) => {
+                  setCustomAmount(e.target.value);
+                  setConfirmingPay(false);
+                  setClientError(null);
+                }}
+                className="pl-8 font-bold"
+              />
+            </div>
+          </div>
+
+          <div>
+            <Label htmlFor={`note-${student.studentId}`} className="sr-only">
+              মন্তব্য (ঐচ্ছিক)
+            </Label>
             <Input
-              id={`amount-${student.studentId}`}
-              name="amount"
+              id={`note-${student.studentId}`}
+              name="note"
               type="text"
-              inputMode="numeric"
-              required
-              placeholder="যেমন: ১০০০"
-              value={effectiveAmount}
-              onChange={(e) => setCustomAmount(e.target.value)}
-              className="pl-8 font-bold"
+              placeholder="মন্তব্য (ঐচ্ছিক, যেমন: নগদ / বিকাশ)"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
             />
           </div>
+
+          {!confirmingPay ? (
+            <Button
+              type="button"
+              onClick={handleRequestPayConfirm}
+              className="w-full sm:w-auto"
+            >
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              <span>পরিশোধিত ✓</span>
+            </Button>
+          ) : null}
         </div>
 
-        <div>
-          <Label htmlFor={`note-${student.studentId}`} className="sr-only">
-            মন্তব্য (ঐচ্ছিক)
-          </Label>
-          <Input
-            id={`note-${student.studentId}`}
-            name="note"
-            type="text"
-            placeholder="মন্তব্য (ঐচ্ছিক, যেমন: নগদ / বিকাশ)"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-          />
-        </div>
-
-        <SubmitButton
-          pendingLabel="সংরক্ষণ..."
-          className="w-full sm:w-auto"
-        >
-          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-          <span>পরিশোধিত ✓</span>
-        </SubmitButton>
+        {confirmingPay ? (
+          <div className="rounded-2xl border border-status-present-border bg-status-present-bg/45 p-3 space-y-2.5">
+            <p className="text-sm font-semibold text-status-present-fg">
+              {student.fullName}-এর ৳{toBanglaDigits(effectiveAmount.trim())}{" "}
+              পরিশোধিত হিসেবে সংরক্ষণ করবেন?
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <SubmitButton
+                isPending={isPaying}
+                size="sm"
+                pendingLabel="সংরক্ষণ..."
+              >
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                <span>হ্যাঁ, সংরক্ষণ করুন</span>
+              </SubmitButton>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isPaying}
+                onClick={() => setConfirmingPay(false)}
+              >
+                বাতিল
+              </Button>
+            </div>
+          </div>
+        ) : null}
       </form>
 
-      {state.error ? (
+      {clientError || state.error ? (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-xl border border-status-absent-border bg-status-absent-bg/50 px-3 py-2 text-xs font-semibold text-status-absent-fg"
+          className="flex items-center gap-2 rounded-xl border border-status-absent-border bg-status-absent-bg/50 px-3 py-2 text-sm font-semibold text-status-absent-fg"
         >
           <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{state.error}</span>
+          <span>{clientError ?? state.error}</span>
         </div>
       ) : null}
     </div>

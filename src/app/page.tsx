@@ -61,8 +61,8 @@ export default async function HomePage() {
           </h1>
 
           <p className="mx-auto mt-5 max-w-xl text-base sm:text-lg text-muted-foreground leading-relaxed">
-            খাতা-কলমের ঝামেলা ছাড়াই প্রতিদিন ১ মিনিটে ব্যাচের হাজিরা নিন, নম্বর ও
-            মাসিক বেতনের হিসাব রাখুন এবং সরাসরি অভিভাবকের সাথে শেয়ার করুন।
+            কয়েকটি ট্যাপেই ব্যাচের হাজিরা নিন, পরীক্ষার নম্বর লিখুন এবং মাসিক
+            বেতনের হিসাব রাখুন।
           </p>
 
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
