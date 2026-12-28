@@ -42,6 +42,17 @@ export function computeEditDeadlineAt(
 }
 
 /**
+ * Enforces that new attendance can ONLY be taken on the same calendar day (Asia/Dhaka).
+ * Past or future dates cannot be submitted.
+ */
+export function canSubmitAttendanceForDate(
+  sessionDate: string,
+  serverNow: Date = new Date(),
+): boolean {
+  return sessionDate === getDhakaTodayIso(serverNow);
+}
+
+/**
  * Enforces the attendance edit-lock rules:
  * - Attendance can ONLY be edited on the SAME calendar day (Asia/Dhaka) as `sessionDate`.
  *   Once the day passes, neither Teacher nor Admin can modify historical attendance.

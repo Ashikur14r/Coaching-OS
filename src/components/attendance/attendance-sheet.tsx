@@ -28,6 +28,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  canSubmitAttendanceForDate,
   summarizeAttendance,
   type AttendanceStatus,
 } from "@/lib/attendance/rules";
@@ -92,6 +93,7 @@ export function AttendanceSheet({
 
   const isSubmitted = existingSession !== null;
   const isLocked = existingSession !== null && !existingSession.canEdit;
+  const canTakeToday = canSubmitAttendanceForDate(sessionDate);
 
   const [state, formAction, isPending] = useActionState(
     isSubmitted ? correctAttendanceAction : submitAttendanceAction,
@@ -289,6 +291,33 @@ export function AttendanceSheet({
           </div>
         )}
       </div>
+    );
+  }
+
+  /* ==========================================================================
+   * STATE A2: NOT SUBMITTED & NOT TODAY (Strict same-day-only rule)
+   * ======================================================================== */
+  if (!isSubmitted && !canTakeToday) {
+    return (
+      <Card className="border-status-locked-border bg-status-locked-bg/60">
+        <CardContent className="pt-6 pb-6 text-center space-y-3">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-status-locked-bg text-status-locked-fg">
+            <Lock className="h-7 w-7" aria-hidden="true" />
+          </div>
+          <div className="space-y-1">
+            <h2 className="text-lg font-extrabold text-status-locked-fg">
+              এই তারিখের হাজিরা নেওয়া যাবে না
+            </h2>
+            <p className="text-sm text-foreground/80">
+              {batchLabel} • {formatBanglaIsoDate(sessionDate)}
+            </p>
+            <p className="mx-auto max-w-md text-sm text-muted-foreground">
+              এই তারিখে কোনো হাজিরা জমা দেওয়া হয়নি। নিয়ম অনুযায়ী শুধুমাত্র
+              আজকের তারিখের হাজিরা নেওয়া ও সংশোধন করা যাবে।
+            </p>
+          </div>
+        </CardContent>
+      </Card>
     );
   }
 

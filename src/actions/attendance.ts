@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getDb, schema } from "@/db";
 import { requireRole } from "@/lib/auth/guards";
 import {
+  canSubmitAttendanceForDate,
   canUserEditSession,
   computeEditDeadlineAt,
   type AttendanceStatus,
@@ -73,6 +74,14 @@ export async function submitAttendanceAction(
     return { error: "এই ব্যাচে হাজিরা নেওয়ার অনুমতি আপনার নেই।" };
   }
 
+  const serverNow = new Date();
+  if (!canSubmitAttendanceForDate(parsed.data.sessionDate, serverNow)) {
+    return {
+      error:
+        "শুধুমাত্র আজকের তারিখের হাজিরা নেওয়া যাবে। পূর্বের বা পরবর্তী তারিখের হাজিরা জমা দেওয়া যাবে না।",
+    };
+  }
+
   const db = getDb();
 
   // Prevent duplicate submission for the same batch, date, and session number
@@ -120,7 +129,6 @@ export async function submitAttendanceAction(
     return { error: "এই ব্যাচে কোনো বৈধ শিক্ষার্থী পাওয়া যায়নি।" };
   }
 
-  const serverNow = new Date();
   const editDeadlineAt = computeEditDeadlineAt(
     parsed.data.sessionDate,
     batch.defaultEndTime,
@@ -206,9 +214,9 @@ export async function submitAttendanceAction(
 }
 
 /**
- * Corrects an existing attendance session with strict server-side edit-lock enforcement:
- * - Teachers can edit ONLY while serverNow <= editDeadlineAt.
- * - Admins can edit at any time.
+ * Corrects an existing attendance session with strict server-side same-day edit-lock enforcement:
+ * - Attendance can ONLY be edited on the same Asia/Dhaka calendar day as `sessionDate`.
+ * - On the same day: Teachers can edit until `editDeadlineAt`; Admins can edit anytime.
  * - Every modified student record appends an immutable row to `attendance_history`.
  */
 export async function correctAttendanceAction(

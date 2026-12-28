@@ -142,7 +142,7 @@ Both teachers and admins can take attendance according to their permissions.
 
 - Attendance is recorded per **class session** (if a batch has one class per day, attendance is taken once; if multiple classes occur on the same day, each class session has its own attendance).
 - Teachers can take attendance for their assigned batches.
-- Teachers can edit submitted attendance **only until the end of their class time** (`edit_deadline_at`, enforced server-side and via RLS). After class time ends, only Admins can edit or correct attendance.
+- Attendance can **only be taken and edited on the same calendar day** (Asia/Dhaka). On the same day, Teachers can edit submitted attendance until `edit_deadline_at` (class end time) and Admins can edit anytime on that day; once the day ends, historical attendance is permanently locked for everyone (with full audit history).
 - Admins can take and correct attendance for any batch at any time.
 - Attendance entry defaults all students to **Present (`উপস্থিত`)** so teachers can mark **Absent (`অনুপস্থিত`)** with a single tap and review a clear summary before submitting.
 - The system automatically records who submitted attendance and when.
@@ -1005,7 +1005,7 @@ Avoid committing unfinished or untested work directly to `main`.
 
 - **Student registration fields:** Required: Name, Roll number, Class, Batch, Admission date (default today), Status (Active/Inactive). Optional: Gender, School name, Student phone, Address, Notes. (Guardian details stored separately and linked via `student_guardians`.)
 - **Attendance granularity:** Per class session (once per day if one class; per class session if multiple classes in a day). Batches can define default class start/end times.
-- **Teacher attendance editing:** Allowed until the class end time (`edit_deadline_at`); locked to Admin-only afterward, with full audit history.
+- **Attendance take & edit window:** Strictly same calendar day (Asia/Dhaka) for both taking and editing attendance. On the same day, Teachers can edit until `edit_deadline_at` and Admins can edit anytime; after the day ends, records are permanently locked for everyone, with full audit history.
 - **Account creation & login:** Admin-created credentials (Phone/Email + initial password) with Phone as default login UI, Email toggle, Bangla digit/format normalization, and a "Copy login info" button.
 - **Monthly report export:** Print-friendly web view (`window.print()` / Save as PDF) in MVP; server-side PDF generation remains a post-MVP option.
 - **UI principle:** Ultra-simple, visual-first cards and unmistakable signs/icons so users understand screens even without reading much text.

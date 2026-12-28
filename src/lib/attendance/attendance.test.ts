@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  canSubmitAttendanceForDate,
   canUserEditSession,
   computeEditDeadlineAt,
   summarizeAttendance,
@@ -57,6 +58,13 @@ describe("Attendance edit-lock rules (Section 3.1)", () => {
     expect(
       canUserEditSession("guardian", deadline, beforeDeadline, "2026-12-27"),
     ).toBe(false);
+  });
+
+  it("allows taking new attendance ONLY on the same Dhaka calendar day", () => {
+    const todayDhaka = new Date("2026-12-27T04:00:00.000Z"); // 10:00 AM Dhaka on 2026-12-27
+    expect(canSubmitAttendanceForDate("2026-12-27", todayDhaka)).toBe(true);
+    expect(canSubmitAttendanceForDate("2026-12-26", todayDhaka)).toBe(false);
+    expect(canSubmitAttendanceForDate("2026-12-28", todayDhaka)).toBe(false);
   });
 });
 
