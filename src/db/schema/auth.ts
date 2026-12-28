@@ -3,6 +3,7 @@ import {
   uuid,
   text,
   boolean,
+  integer,
   timestamp,
   uniqueIndex,
   index,
@@ -150,4 +151,17 @@ export const centerInvites = pgTable(
     uniqueIndex("center_invites_code_unique_idx").on(table.code),
     index("center_invites_used_at_idx").on(table.usedAt),
   ],
+);
+
+/**
+ * 6. rate_limits — Serverless-safe persistent rate-limit counters shared across all Vercel instances.
+ */
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    key: text("key").primaryKey(),
+    count: integer("count").notNull(),
+    resetAt: timestamp("reset_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [index("rate_limits_reset_at_idx").on(table.resetAt)],
 );

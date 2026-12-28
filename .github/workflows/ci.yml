@@ -6,9 +6,35 @@ on:
   pull_request:
     branches: [main, develop]
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: coachingos_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:ci_test_password@localhost:5432/coachingos_test
+      SESSION_SECRET: ci-only-ephemeral-session-secret-0123456789abcdef
+      PLATFORM_ADMIN_KEY: ci-only-ephemeral-platform-key-0123456789
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      RUN_LIVE_DB_TESTS: "1"
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,11 +48,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Apply Drizzle migrations to test PostgreSQL
+        run: npm run db:migrate
+
       - name: TypeScript typecheck
         run: npm run typecheck
 
       - name: ESLint check
         run: npm run lint
 
-      - name: Unit tests
+      - name: Unit & Live DB Security Integration Tests
         run: npm test
+
+      - name: Production Next.js build
+        run: npm run build

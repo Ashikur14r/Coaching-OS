@@ -994,8 +994,8 @@ Avoid committing unfinished or untested work directly to `main`.
 | Bangla-first UX | Defined |
 | MVP scope | Defined |
 | Technology stack | Selected |
-| Database architecture | Implemented (18 multi-tenant tables + RLS) |
-| Detailed database schema | Implemented (Drizzle ORM migrations applied on Neon) |
+| Database architecture | Implemented (21 multi-tenant tables; app-layer tenant isolation enforced & CI-tested; Postgres RLS schema prepared for post-pilot non-owner role enforcement) |
+| Detailed database schema | Implemented (Drizzle ORM migrations `0000`–`0005` applied on Neon, including monthly fees & persistent rate limits) |
 | UI design | Implemented (Bangla-first mobile-first cards & print report) |
 | Customer validation | Pending |
 | First paid pilot | Ready for onboarding (Live on Vercel: https://coaching-os-pi.vercel.app) |

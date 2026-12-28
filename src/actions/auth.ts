@@ -6,7 +6,10 @@ import { redirect } from "next/navigation";
 import { getDb, schema } from "@/db";
 import { getRoleHomePath } from "@/lib/auth/guards";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
-import { checkRateLimit, resetRateLimit } from "@/lib/auth/rate-limit";
+import {
+  checkPersistentRateLimit,
+  resetPersistentRateLimit,
+} from "@/lib/auth/rate-limit";
 import {
   createSession,
   getCurrentSession,
@@ -76,9 +79,13 @@ export async function loginAction(
   }
 
   const ip = await getClientIp();
+  const ipRateLimitKey = `login-ip:${ip}`;
   const rateLimitKey = `login:${ip}:${normalizedIdentifier}`;
-  const rateCheck = checkRateLimit(rateLimitKey, 10, 15 * 60 * 1000);
-  if (!rateCheck.allowed) {
+  const [ipRateCheck, accountRateCheck] = await Promise.all([
+    checkPersistentRateLimit(ipRateLimitKey, 30, 15 * 60 * 1000),
+    checkPersistentRateLimit(rateLimitKey, 10, 15 * 60 * 1000),
+  ]);
+  if (!ipRateCheck.allowed || !accountRateCheck.allowed) {
     return {
       error:
         "অনেকবার ভুল চেষ্টা করা হয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।",
@@ -153,7 +160,7 @@ export async function loginAction(
     };
   }
 
-  resetRateLimit(rateLimitKey);
+  await resetPersistentRateLimit(rateLimitKey);
   await createSession(profile.id);
 
   if (profile.mustChangePassword) {
@@ -198,7 +205,11 @@ export async function ownerSignupAction(
   }
 
   const ip = await getClientIp();
-  const rateCheck = checkRateLimit(`signup:${ip}`, 5, 30 * 60 * 1000);
+  const rateCheck = await checkPersistentRateLimit(
+    `signup:${ip}`,
+    5,
+    30 * 60 * 1000,
+  );
   if (!rateCheck.allowed) {
     return {
       error:

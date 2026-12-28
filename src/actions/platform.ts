@@ -12,7 +12,10 @@ import {
   PLATFORM_COOKIE_NAME,
   safeStringEqual,
 } from "@/lib/auth/invite";
-import { checkRateLimit, resetRateLimit } from "@/lib/auth/rate-limit";
+import {
+  checkPersistentRateLimit,
+  resetPersistentRateLimit,
+} from "@/lib/auth/rate-limit";
 import { toEnglishDigits } from "@/lib/bangla";
 
 export interface PlatformActionState {
@@ -65,7 +68,7 @@ export async function platformLoginAction(
   const ip =
     reqHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
   const rateKey = `platform-login:${ip}`;
-  const limit = checkRateLimit(rateKey, 8, 15 * 60 * 1000);
+  const limit = await checkPersistentRateLimit(rateKey, 8, 15 * 60 * 1000);
   if (!limit.allowed) {
     return {
       error: "অনেকবার ভুল চেষ্টা করা হয়েছে। অনুগ্রহ করে ১৫ মিনিট পর চেষ্টা করুন।",
@@ -77,7 +80,7 @@ export async function platformLoginAction(
     return { error: "সিকিউরিটি কী সঠিক নয়।" };
   }
 
-  resetRateLimit(rateKey);
+  await resetPersistentRateLimit(rateKey);
   const signature = computePlatformSessionSignature(secret);
   const cookieStore = await cookies();
   cookieStore.set(PLATFORM_COOKIE_NAME, signature, {

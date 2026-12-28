@@ -3,6 +3,10 @@ import { inArray } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { getDb, schema } from "@/db";
 import { hashPassword } from "@/lib/auth/password";
+import {
+  checkPersistentRateLimit,
+  resetPersistentRateLimit,
+} from "@/lib/auth/rate-limit";
 import { listStudentsWithGuardians } from "@/services/admin";
 import {
   getAccessibleBatchesForAttendance,
@@ -341,6 +345,26 @@ describe.runIf(runLive)("Live Neon PostgreSQL security & integrity verification"
           "admin",
         );
         expect(centerBExams).toHaveLength(0);
+
+        // 5. Persistent Postgres-backed rate limiting
+        const rlKey = `live-test-rl:${suffix}`;
+        try {
+          expect((await checkPersistentRateLimit(rlKey, 2, 60_000)).allowed).toBe(
+            true,
+          );
+          expect((await checkPersistentRateLimit(rlKey, 2, 60_000)).allowed).toBe(
+            true,
+          );
+          expect((await checkPersistentRateLimit(rlKey, 2, 60_000)).allowed).toBe(
+            false,
+          );
+          await resetPersistentRateLimit(rlKey);
+          expect((await checkPersistentRateLimit(rlKey, 2, 60_000)).allowed).toBe(
+            true,
+          );
+        } finally {
+          await resetPersistentRateLimit(rlKey);
+        }
       } finally {
         if (createdCenterIds.length > 0) {
           await db
