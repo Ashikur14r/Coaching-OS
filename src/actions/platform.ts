@@ -7,10 +7,12 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb, schema } from "@/db";
 import {
-  computePlatformSessionSignature,
+  createPlatformSessionToken,
   generateInviteCode,
   PLATFORM_COOKIE_NAME,
+  PLATFORM_SESSION_TTL_MS,
   safeStringEqual,
+  verifyPlatformSessionToken,
 } from "@/lib/auth/invite";
 import {
   checkPersistentRateLimit,
@@ -48,8 +50,7 @@ export async function isPlatformAdminSession(): Promise<boolean> {
   const cookieVal = cookieStore.get(PLATFORM_COOKIE_NAME)?.value;
   if (!cookieVal) return false;
 
-  const expected = computePlatformSessionSignature(secret);
-  return safeStringEqual(cookieVal, expected);
+  return verifyPlatformSessionToken(cookieVal, secret);
 }
 
 export async function platformLoginAction(
@@ -81,14 +82,14 @@ export async function platformLoginAction(
   }
 
   await resetPersistentRateLimit(rateKey);
-  const signature = computePlatformSessionSignature(secret);
+  const token = createPlatformSessionToken(secret);
   const cookieStore = await cookies();
-  cookieStore.set(PLATFORM_COOKIE_NAME, signature, {
+  cookieStore.set(PLATFORM_COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/platform",
-    maxAge: 7 * 24 * 60 * 60, // 7 days
+    maxAge: Math.floor(PLATFORM_SESSION_TTL_MS / 1000),
   });
 
   redirect("/platform/invites");

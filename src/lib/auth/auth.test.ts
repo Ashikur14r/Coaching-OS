@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   computePlatformSessionSignature,
+  createPlatformSessionToken,
   generateInviteCode,
   normalizeInviteCode,
   safeStringEqual,
+  verifyPlatformSessionToken,
 } from "@/lib/auth/invite";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import {
@@ -147,6 +149,12 @@ describe("auth input validation (Bangla-first)", () => {
     const sig2 = computePlatformSessionSignature("super-secret-key-123");
     expect(safeStringEqual(sig1, sig2)).toBe(true);
     expect(safeStringEqual(sig1, "wrong-signature")).toBe(false);
+
+    const now = 1_700_000_000_000;
+    const token = createPlatformSessionToken("super-secret-key-123", now, 60_000);
+    expect(verifyPlatformSessionToken(token, "super-secret-key-123", now + 10_000)).toBe(true);
+    expect(verifyPlatformSessionToken(token, "wrong-key", now + 10_000)).toBe(false);
+    expect(verifyPlatformSessionToken(token, "super-secret-key-123", now + 60_001)).toBe(false);
   });
 });
 

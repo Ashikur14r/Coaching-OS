@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, gt, isNull, or } from "drizzle-orm";
+import { and, asc, eq, gt, isNull, ne, or } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb, schema } from "@/db";
@@ -150,6 +150,10 @@ export async function loginAction(
         eq(schema.coachingCenters.isActive, true),
         isNull(schema.coachingCenters.deletedAt),
       ),
+    )
+    .orderBy(
+      asc(schema.centerMembers.createdAt),
+      asc(schema.centerMembers.id),
     )
     .limit(1);
 
@@ -390,14 +394,29 @@ export async function changePasswordAction(
   }
 
   const newPasswordHash = await hashPassword(parsed.data.newPassword);
-  await db
-    .update(schema.profiles)
-    .set({
-      passwordHash: newPasswordHash,
-      mustChangePassword: false,
-      updatedAt: new Date(),
-    })
-    .where(eq(schema.profiles.id, session.profileId));
+  const now = new Date();
+  await db.transaction(async (tx) => {
+    await tx
+      .update(schema.profiles)
+      .set({
+        passwordHash: newPasswordHash,
+        mustChangePassword: false,
+        updatedAt: now,
+      })
+      .where(eq(schema.profiles.id, session.profileId));
+
+    // Revoke all other active sessions on password change (consistent with admin reset)
+    await tx
+      .update(schema.sessions)
+      .set({ revokedAt: now })
+      .where(
+        and(
+          eq(schema.sessions.profileId, session.profileId),
+          ne(schema.sessions.id, session.sessionId),
+          isNull(schema.sessions.revokedAt),
+        ),
+      );
+  });
 
   const target = session.activeMembership
     ? getRoleHomePath(session.activeMembership.role)

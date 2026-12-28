@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, GraduationCap } from "lucide-react";
 import { OwnerSignupForm } from "@/components/auth/owner-signup-form";
 import { getRoleHomePath } from "@/lib/auth/guards";
 import { getCurrentSession } from "@/lib/auth/session";
+
+export const metadata: Metadata = {
+  title: "নতুন কোচিং সেন্টার খুলুন — কোচিংওএস",
+  robots: { index: false, follow: false },
+};
 
 interface SignupPageProps {
   searchParams: Promise<{ code?: string }>;

@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, GraduationCap } from "lucide-react";
 import { LoginForm } from "@/components/auth/login-form";
 import { getRoleHomePath } from "@/lib/auth/guards";
 import { getCurrentSession } from "@/lib/auth/session";
+
+export const metadata: Metadata = {
+  title: "লগইন — কোচিংওএস",
+  robots: { index: false, follow: false },
+};
 
 export default async function LoginPage() {
   const session = await getCurrentSession();

@@ -13,6 +13,7 @@ import {
   correctAttendanceSchema,
   submitAttendanceSchema,
 } from "@/lib/attendance/validation";
+import { isPgUniqueViolation } from "@/lib/db-errors";
 import { verifyBatchAccess } from "@/services/attendance";
 
 export interface AttendanceActionState {
@@ -126,62 +127,72 @@ export async function submitAttendanceAction(
     serverNow,
   );
 
-  await db.transaction(async (tx) => {
-    const [session] = await tx
-      .insert(schema.attendanceSessions)
-      .values({
-        centerId: membership.centerId,
-        batchId: parsed.data.batchId,
-        sessionDate: parsed.data.sessionDate,
-        sessionNumber: parsed.data.sessionNumber,
-        classStartTime: batch.defaultStartTime,
-        classEndTime: batch.defaultEndTime,
-        editDeadlineAt,
-        submittedBy: user.profileId,
-        submittedAt: serverNow,
-        updatedBy: user.profileId,
-        updatedAt: serverNow,
-      })
-      .returning({ id: schema.attendanceSessions.id });
-
-    if (!session) {
-      throw new Error("Failed to create attendance session");
-    }
-
-    const insertedRecords = await tx
-      .insert(schema.attendanceRecords)
-      .values(
-        cleanEntries.map((entry) => ({
+  try {
+    await db.transaction(async (tx) => {
+      const [session] = await tx
+        .insert(schema.attendanceSessions)
+        .values({
           centerId: membership.centerId,
-          sessionId: session.id,
-          studentId: entry.studentId,
-          status: entry.status,
-          createdBy: user.profileId,
-          createdAt: serverNow,
+          batchId: parsed.data.batchId,
+          sessionDate: parsed.data.sessionDate,
+          sessionNumber: parsed.data.sessionNumber,
+          classStartTime: batch.defaultStartTime,
+          classEndTime: batch.defaultEndTime,
+          editDeadlineAt,
+          submittedBy: user.profileId,
+          submittedAt: serverNow,
           updatedBy: user.profileId,
           updatedAt: serverNow,
-        })),
-      )
-      .returning({
-        id: schema.attendanceRecords.id,
-        studentId: schema.attendanceRecords.studentId,
-        status: schema.attendanceRecords.status,
-      });
+        })
+        .returning({ id: schema.attendanceSessions.id });
 
-    await tx.insert(schema.attendanceHistory).values(
-      insertedRecords.map((rec) => ({
-        centerId: membership.centerId,
-        attendanceRecordId: rec.id,
-        sessionId: session.id,
-        studentId: rec.studentId,
-        previousStatus: null,
-        newStatus: rec.status,
-        changedBy: user.profileId,
-        changedAt: serverNow,
-        reason: "প্রাথমিক হাজিরা জমা",
-      })),
-    );
-  });
+      if (!session) {
+        throw new Error("Failed to create attendance session");
+      }
+
+      const insertedRecords = await tx
+        .insert(schema.attendanceRecords)
+        .values(
+          cleanEntries.map((entry) => ({
+            centerId: membership.centerId,
+            sessionId: session.id,
+            studentId: entry.studentId,
+            status: entry.status,
+            createdBy: user.profileId,
+            createdAt: serverNow,
+            updatedBy: user.profileId,
+            updatedAt: serverNow,
+          })),
+        )
+        .returning({
+          id: schema.attendanceRecords.id,
+          studentId: schema.attendanceRecords.studentId,
+          status: schema.attendanceRecords.status,
+        });
+
+      await tx.insert(schema.attendanceHistory).values(
+        insertedRecords.map((rec) => ({
+          centerId: membership.centerId,
+          attendanceRecordId: rec.id,
+          sessionId: session.id,
+          studentId: rec.studentId,
+          previousStatus: null,
+          newStatus: rec.status,
+          changedBy: user.profileId,
+          changedAt: serverNow,
+          reason: "প্রাথমিক হাজিরা জমা",
+        })),
+      );
+    });
+  } catch (error) {
+    if (isPgUniqueViolation(error)) {
+      return {
+        error:
+          "এই ব্যাচ ও তারিখের হাজিরা আগেই জমা দেওয়া হয়েছে। প্রয়োজনে সংশোধন করুন।",
+      };
+    }
+    throw error;
+  }
 
   revalidatePath("/admin");
   revalidatePath("/admin/attendance");

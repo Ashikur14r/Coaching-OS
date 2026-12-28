@@ -53,3 +53,41 @@ export const studentFees = pgTable(
     check("student_fees_amount_non_negative", sql`${table.amount} >= 0`),
   ],
 );
+
+/**
+ * 20. student_fee_history — Immutable audit trail of every tuition fee payment/status change.
+ */
+export const studentFeeHistory = pgTable(
+  "student_fee_history",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    centerId: uuid("center_id")
+      .notNull()
+      .references(() => coachingCenters.id, { onDelete: "cascade" }),
+    studentFeeId: uuid("student_fee_id")
+      .notNull()
+      .references(() => studentFees.id, { onDelete: "cascade" }),
+    studentId: uuid("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "restrict" }),
+    feeMonth: text("fee_month").notNull(),
+    previousStatus: feeStatusEnum("previous_status"),
+    newStatus: feeStatusEnum("new_status").notNull(),
+    previousAmount: integer("previous_amount"),
+    newAmount: integer("new_amount").notNull(),
+    note: text("note"),
+    changedBy: uuid("changed_by")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "restrict" }),
+    changedAt: timestamp("changed_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("student_fee_history_fee_idx").on(table.studentFeeId),
+    index("student_fee_history_center_month_idx").on(
+      table.centerId,
+      table.feeMonth,
+    ),
+  ],
+);

@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, asc, eq, gt, isNull } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 import { getDb, schema } from "@/db";
 import {
@@ -118,6 +118,10 @@ export const getCurrentSession = cache(
           isNull(schema.sessions.revokedAt),
           gt(schema.sessions.expiresAt, now),
         ),
+      )
+      .orderBy(
+        asc(schema.centerMembers.createdAt),
+        asc(schema.centerMembers.id),
       );
 
     const first = rows[0];
