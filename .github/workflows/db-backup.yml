@@ -1,4 +1,4 @@
-name: Daily PostgreSQL Backup
+name: Daily PostgreSQL Backup (Encrypted)
 
 on:
   schedule:
@@ -6,30 +6,69 @@ on:
     - cron: "0 20 * * *"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   backup:
     runs-on: ubuntu-latest
     steps:
-      - name: Install PostgreSQL client
+      - name: Install PostgreSQL client and GnuPG
         run: |
           sudo apt-get update
-          sudo apt-get install -y postgresql-client
+          sudo apt-get install -y postgresql-client gnupg
 
-      - name: Run pg_dump backup
+      - name: Run encrypted pg_dump backup (AES-256)
         env:
+          DATABASE_URL_DIRECT: ${{ secrets.DATABASE_URL_DIRECT }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
         run: |
-          if [ -z "$DATABASE_URL" ]; then
-            echo "DATABASE_URL secret is not configured in GitHub repository settings."
+          set -euo pipefail
+
+          # Fail closed: NEVER create or upload an unencrypted backup
+          if [ -z "${BACKUP_ENCRYPTION_PASSPHRASE:-}" ] || [ "${#BACKUP_ENCRYPTION_PASSPHRASE}" -lt 16 ]; then
+            echo "::error::BACKUP_ENCRYPTION_PASSPHRASE secret is missing or shorter than 16 characters. Refusing to run unencrypted backup."
             exit 1
           fi
-          TIMESTAMP=$(date -u +"%Y-%m-%d_%H-%M-%S_UTC")
-          pg_dump "$DATABASE_URL" --no-owner --no-acl | gzip > "coachingos-backup-${TIMESTAMP}.sql.gz"
-          ls -lh coachingos-backup-*.sql.gz
 
-      - name: Upload compressed backup artifact (30-day retention)
+          # Prefer direct (non-pooled) PostgreSQL URL for reliable pg_dump
+          if [ -n "${DATABASE_URL_DIRECT:-}" ]; then
+            DB_URI="$DATABASE_URL_DIRECT"
+          elif [ -n "${DATABASE_URL:-}" ]; then
+            echo "::warning::DATABASE_URL_DIRECT is not set; falling back to DATABASE_URL. Configure DATABASE_URL_DIRECT (non-pooled Neon URL) for reliable pg_dump."
+            DB_URI="$DATABASE_URL"
+          else
+            echo "::error::Neither DATABASE_URL_DIRECT nor DATABASE_URL secret is configured."
+            exit 1
+          fi
+
+          TIMESTAMP=$(date -u +"%Y-%m-%d_%H-%M-%S_UTC")
+          OUTFILE="coachingos-backup-${TIMESTAMP}.sql.gz.gpg"
+
+          # Stream pg_dump -> gzip -> gpg AES-256 so plaintext SQL never touches disk
+          pg_dump "$DB_URI" --no-owner --no-acl \
+            | gzip -9 \
+            | gpg --batch --yes --symmetric \
+                --cipher-algo AES256 \
+                --s2k-digest-algo SHA512 \
+                --s2k-mode 3 \
+                --s2k-count 65011712 \
+                --passphrase-fd 3 \
+                --output "$OUTFILE" 3<<< "$BACKUP_ENCRYPTION_PASSPHRASE"
+
+          # Verify output exists, is non-empty, and is GPG-encrypted (not plaintext)
+          test -s "$OUTFILE"
+          file "$OUTFILE" | grep -qi "gpg\|pgp"
+          ls -lh "$OUTFILE"
+
+          # Restore command (for reference):
+          # gpg --decrypt coachingos-backup-YYYY-MM-DD_HH-MM-SS_UTC.sql.gz.gpg | gunzip | psql "$DATABASE_URL_DIRECT"
+
+      - name: Upload encrypted backup artifact (30-day retention)
         uses: actions/upload-artifact@v4
         with:
-          name: coachingos-pg-backup-${{ github.run_id }}
-          path: coachingos-backup-*.sql.gz
+          name: coachingos-pg-backup-encrypted-${{ github.run_id }}
+          path: coachingos-backup-*.sql.gz.gpg
           retention-days: 30
+          if-no-files-found: error
