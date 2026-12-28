@@ -66,7 +66,7 @@ jobs:
           # gpg --decrypt coachingos-backup-YYYY-MM-DD_HH-MM-SS_UTC.sql.gz.gpg | gunzip | psql "$DATABASE_URL_DIRECT"
 
       - name: Upload encrypted backup artifact (30-day retention)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coachingos-pg-backup-encrypted-${{ github.run_id }}
           path: coachingos-backup-*.sql.gz.gpg
