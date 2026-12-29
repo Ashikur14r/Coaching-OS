@@ -107,12 +107,18 @@ export function AppShell({
                   href={`${item.href}${navQuerySuffix}`}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "tactile flex min-h-10 items-center gap-3 rounded-[12px] px-3 py-2 text-[14px] font-semibold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20",
+                    "tactile relative flex min-h-10 items-center gap-3 rounded-[12px] px-3 py-2 text-[14px] font-semibold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20",
                     isActive
                       ? "bg-white text-foreground shadow-[0_1px_3px_rgba(0,0,0,0.07),0_1px_1px_rgba(0,0,0,0.03)] ring-1 ring-black/[0.04]"
                       : "text-muted-foreground hover:bg-black/[0.04] hover:text-foreground",
                   )}
                 >
+                  {isActive ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-primary"
+                    />
+                  ) : null}
                   <Icon
                     className={cn(
                       "h-[18px] w-[18px] shrink-0 transition-colors",

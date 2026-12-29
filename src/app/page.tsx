@@ -47,39 +47,59 @@ export default async function HomePage() {
       </header>
 
       <main className="flex-1">
-        {/* Serene Centered Apple Hero */}
-        <section className="mx-auto max-w-4xl px-4 pt-14 pb-12 text-center sm:px-6 sm:pt-20 sm:pb-16">
-          <p className="inline-flex items-center gap-2 rounded-full bg-[#f5f5f7] px-3.5 py-1 text-xs font-semibold text-muted-foreground ring-1 ring-inset ring-black/[0.05]">
-            ছোট কোচিং সেন্টার ও প্রাইভেট ব্যাচের জন্য সহজ বাংলা অ্যাপ
-          </p>
+        {/* Serene Centered Apple Hero with Whisper-Light Radial-Faded Dot Texture */}
+        <section className="relative overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage:
+                "radial-gradient(rgba(67, 56, 202, 0.14) 1px, transparent 1px)",
+              backgroundSize: "24px 24px",
+              maskImage:
+                "radial-gradient(ellipse 72% 68% at 50% 38%, black 30%, transparent 100%)",
+              WebkitMaskImage:
+                "radial-gradient(ellipse 72% 68% at 50% 38%, black 30%, transparent 100%)",
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-indigo-50/55 to-transparent"
+          />
 
-          <h1 className="mx-auto mt-5 max-w-3xl text-balance text-3xl sm:text-5xl font-bold leading-[1.26] text-foreground">
-            হাজিরা, পরীক্ষার ফল ও বেতন।
-            <span className="block text-muted-foreground font-semibold mt-1.5">
-              একদম সহজ, সবার ফোনে।
-            </span>
-          </h1>
+          <div className="relative mx-auto max-w-4xl px-4 pt-14 pb-12 text-center sm:px-6 sm:pt-20 sm:pb-16">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/90 px-3.5 py-1 text-xs font-semibold text-muted-foreground ring-1 ring-inset ring-slate-900/[0.08] shadow-2xs">
+              ছোট কোচিং সেন্টার ও প্রাইভেট ব্যাচের জন্য সহজ বাংলা অ্যাপ
+            </p>
 
-          <p className="mx-auto mt-5 max-w-xl text-base sm:text-lg text-muted-foreground leading-relaxed">
-            কয়েকটি ট্যাপেই ব্যাচের হাজিরা নিন, পরীক্ষার নম্বর লিখুন এবং মাসিক
-            বেতনের হিসাব রাখুন।
-          </p>
+            <h1 className="mx-auto mt-5 max-w-3xl text-balance text-3xl sm:text-5xl font-bold leading-[1.26] text-foreground">
+              হাজিরা, পরীক্ষার ফল ও বেতন।
+              <span className="block font-semibold mt-1.5 text-muted-foreground">
+                <span className="text-primary">একদম সহজ</span>, সবার ফোনে।
+              </span>
+            </h1>
 
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Button asChild size="lg" className="w-full sm:w-auto">
-              <Link href="/login">অ্যাকাউন্টে লগইন করুন</Link>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="w-full sm:w-auto"
-            >
-              <Link href="/signup">
-                <span>নতুন কোচিং সেন্টার খুলুন</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Button>
+            <p className="mx-auto mt-5 max-w-xl text-base sm:text-lg text-muted-foreground leading-relaxed">
+              কয়েকটি ট্যাপেই ব্যাচের হাজিরা নিন, পরীক্ষার নম্বর লিখুন এবং মাসিক
+              বেতনের হিসাব রাখুন।
+            </p>
+
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Button asChild size="lg" className="w-full sm:w-auto">
+                <Link href="/login">অ্যাকাউন্টে লগইন করুন</Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="w-full sm:w-auto bg-white"
+              >
+                <Link href="/signup">
+                  <span>নতুন কোচিং সেন্টার খুলুন</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
           </div>
         </section>
 
@@ -208,7 +228,7 @@ export default async function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-[24px] bg-[#f5f5f7] p-6 space-y-3">
+            <div className="rounded-[24px] bg-[#f6f8fc] border border-slate-900/[0.05] p-6 space-y-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary shadow-2xs ring-1 ring-black/[0.04]">
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </div>
@@ -220,7 +240,7 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="rounded-[24px] bg-[#f5f5f7] p-6 space-y-3">
+            <div className="rounded-[24px] bg-[#f6f8fc] border border-slate-900/[0.05] p-6 space-y-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-status-present-fg shadow-2xs ring-1 ring-black/[0.04]">
                 <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
               </div>
@@ -232,7 +252,7 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="rounded-[24px] bg-[#f5f5f7] p-6 space-y-3">
+            <div className="rounded-[24px] bg-[#f6f8fc] border border-slate-900/[0.05] p-6 space-y-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-status-pending-fg shadow-2xs ring-1 ring-black/[0.04]">
                 <Award className="h-5 w-5" aria-hidden="true" />
               </div>
@@ -242,6 +262,34 @@ export default async function HomePage() {
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {ROLE_DESCRIPTIONS_BN.guardian}
               </p>
+            </div>
+          </div>
+
+          {/* Minimal Closing CTA */}
+          <div className="mt-12 rounded-[24px] border border-slate-900/[0.06] bg-[#f6f8fc] px-6 py-8 text-center space-y-4">
+            <div className="space-y-1">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-foreground">
+                আপনার কোচিং সেন্টার ডিজিটাল করতে প্রস্তুত?
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                কোনো আলাদা অ্যাপ ইনস্টল ছাড়াই সরাসরি ফোনের ব্রাউজারে চালু করুন।
+              </p>
+            </div>
+            <div className="flex flex-col items-center justify-center gap-2.5 sm:flex-row">
+              <Button asChild size="default" className="w-full sm:w-auto">
+                <Link href="/signup">
+                  <span>নতুন কোচিং সেন্টার খুলুন</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                size="default"
+                className="w-full sm:w-auto bg-white"
+              >
+                <Link href="/login">লগইন করুন</Link>
+              </Button>
             </div>
           </div>
         </section>
