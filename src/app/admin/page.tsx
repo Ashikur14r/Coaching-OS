@@ -17,14 +17,21 @@ import { requireRole } from "@/lib/auth/guards";
 import { formatBanglaDate, toBanglaDigits } from "@/lib/bangla";
 import { getAdminDashboardStats, getCenterProfile } from "@/services/admin";
 import { getTodayAttendanceOverview } from "@/services/attendance";
+import { getAdminMonthlyFeeSheet } from "@/services/fees";
+import { listAccessibleExaminations } from "@/services/exams";
+import { resolveMonthRange } from "@/lib/guardian/progress";
 
 export default async function AdminDashboardPage() {
   const { user, membership } = await requireRole(["admin"]);
-  const [stats, todayAttendance, centerProfile] = await Promise.all([
+  const month = resolveMonthRange();
+  const [stats, todayAttendance, centerProfile, fees, exams] = await Promise.all([
     getAdminDashboardStats(membership.centerId),
     getTodayAttendanceOverview(membership.centerId),
     getCenterProfile(membership.centerId),
+    getAdminMonthlyFeeSheet(membership.centerId, month.yearMonth),
+    listAccessibleExaminations(membership.centerId, user.profileId, "admin"),
   ]);
+  const draftCount = exams.filter((exam) => exam.status === "draft").length;
 
   return (
     <AppShell
@@ -114,13 +121,15 @@ export default async function AdminDashboardPage() {
             href="/admin/exams"
             title="পরীক্ষা, নম্বর ও মন্তব্য"
             description="পরীক্ষা তৈরি, নম্বর এন্ট্রি, ফলাফল প্রকাশ ও মন্তব্য"
+            badgeText={draftCount > 0 ? `${toBanglaDigits(draftCount)}টি খসড়া` : undefined}
             icon={Award}
             accent="primary"
           />
           <ActionCard
             href="/admin/fees"
             title="মাসিক বেতন"
-            description="শিক্ষার্থীদের মাসিক বেতন আদায় ও বাকির হিসাব রাখুন"
+            description={`${month.banglaLabel} মাসে বেতন বাকি ${toBanglaDigits(fees.dueCount)} জনের`}
+            badgeText={`৳${toBanglaDigits(fees.totalCollectedTaka)} আদায়`}
             icon={Banknote}
             accent="pending"
           />

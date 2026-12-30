@@ -39,6 +39,7 @@ import {
   toEnglishDigits,
 } from "@/lib/bangla";
 import { cn } from "@/lib/utils";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 import type { AttendanceSheetStudent } from "@/services/attendance";
 
 const INITIAL: AttendanceActionState = {};
@@ -119,6 +120,7 @@ export function AttendanceSheet({
   );
 
   const summary = useMemo(() => summarizeAttendance(entries), [entries]);
+  const { dirty, markSubmitting } = useUnsavedChanges(JSON.stringify(entries), state);
 
   const absentStudents = useMemo(
     () =>
@@ -325,7 +327,12 @@ export function AttendanceSheet({
    * STATE B: TAKING NEW ATTENDANCE (or Explicitly Editing Today's Attendance)
    * ======================================================================== */
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} onSubmit={markSubmitting} className="space-y-4">
+      {dirty ? (
+        <p className="text-sm font-semibold text-status-pending-fg" role="status">
+          হাজিরার পরিবর্তন এখনো সংরক্ষণ করা হয়নি।
+        </p>
+      ) : null}
       <input type="hidden" name="batchId" value={batchId} />
       <input type="hidden" name="sessionDate" value={sessionDate} />
       <input type="hidden" name="sessionNumber" value={String(sessionNumber)} />

@@ -90,6 +90,7 @@ export default async function AdminStudentsPage({
               <Input
                 name="q"
                 defaultValue={rawQuery}
+                aria-label="নাম বা রোল দিয়ে শিক্ষার্থী খুঁজুন"
                 placeholder="নাম বা রোল নম্বর লিখে খুঁজুন..."
                 className="pl-10"
               />
@@ -155,15 +156,20 @@ export default async function AdminStudentsPage({
 
         {/* Student List */}
         <section aria-label="শিক্ষার্থীর তালিকা" className="space-y-3">
-          <h2 className="text-lg font-bold text-foreground">
-            মোট শিক্ষার্থী ({toBanglaDigits(students.length)} জন)
-          </h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-2">
+            <h2 className="text-lg font-bold text-foreground">শিক্ষার্থীর তালিকা</h2>
+            <p className="text-sm font-semibold text-muted-foreground">
+              {toBanglaDigits(students.length)} জন পাওয়া গেছে
+            </p>
+          </div>
 
           {students.length === 0 ? (
             <EmptyState
               icon={Users}
               title="কোনো শিক্ষার্থী পাওয়া যায়নি"
-              description="উপরের '+ নতুন শিক্ষার্থী' বাটনে ট্যাপ করে নিবন্ধন করুন অথবা অন্য ব্যাচ বাছাই করুন।"
+              description={rawQuery
+                ? "অন্য নাম বা রোল দিয়ে খুঁজুন, অথবা ব্যাচ ফিল্টার বদলান।"
+                : "নতুন শিক্ষার্থী নিবন্ধন করুন অথবা অন্য ব্যাচ বাছাই করুন।"}
             />
           ) : (
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">

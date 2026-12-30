@@ -279,7 +279,7 @@ export function AppShell({
                   href={`${item.href}${navQuerySuffix}`}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "flex flex-1 flex-col items-center justify-center gap-0.5 px-1 text-xs font-semibold leading-tight transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-90",
+                    "flex flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[13px] font-semibold leading-tight transition-all duration-150 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-90",
                     isActive
                       ? "text-primary"
                       : "text-muted-foreground hover:text-foreground",

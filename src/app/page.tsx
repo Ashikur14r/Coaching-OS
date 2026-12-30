@@ -30,8 +30,9 @@ export default async function HomePage() {
             <div className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-gradient-to-br from-[#4f46e5] to-[#3730a3] text-white shadow-xs">
               <GraduationCap className="h-4 w-4" aria-hidden="true" />
             </div>
-            <span className="text-[16px] font-bold tracking-[-0.02em]">
-              কোচিংওএস
+            <span className="flex flex-col leading-tight">
+              <span className="text-[16px] font-bold tracking-[-0.02em]">CoachingOS</span>
+              <span className="text-xs text-muted-foreground">কোচিংওএস</span>
             </span>
           </Link>
 

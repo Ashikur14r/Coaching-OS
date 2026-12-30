@@ -12,6 +12,7 @@ import {
   parseAndValidateMark,
 } from "@/lib/exams/scoring";
 import { cn } from "@/lib/utils";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 
 const INITIAL: ExamActionState = {};
 
@@ -71,6 +72,10 @@ export function MarkEntrySheet({
       })),
     [students, rows],
   );
+  const { dirty, markSubmitting } = useUnsavedChanges(
+    JSON.stringify(entriesPayload),
+    state,
+  );
 
   // Per-student real-time validation so teachers immediately see WHICH student has an invalid mark
   const validationErrors = useMemo(() => {
@@ -125,7 +130,12 @@ export function MarkEntrySheet({
   }
 
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} onSubmit={markSubmitting} className="space-y-4">
+      {dirty ? (
+        <p className="text-sm font-semibold text-status-pending-fg" role="status">
+          নম্বরের পরিবর্তন এখনো সংরক্ষণ করা হয়নি।
+        </p>
+      ) : null}
       <input type="hidden" name="examinationId" value={examinationId} />
       <input type="hidden" name="examSubjectId" value={examSubjectId} />
       <input

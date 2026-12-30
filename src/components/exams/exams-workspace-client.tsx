@@ -84,6 +84,7 @@ export function ExamsWorkspaceClient({
 }: ExamsWorkspaceClientProps) {
   const [activeTab, setActiveTab] = useState<"marks" | "comments">("marks");
   const [showNewExam, setShowNewExam] = useState(exams.length === 0);
+  const [confirmPublication, setConfirmPublication] = useState<string | null>(null);
 
   const activeSubject =
     selectedExamDetail?.subjects.find(
@@ -91,6 +92,19 @@ export function ExamsWorkspaceClient({
     ) ??
     selectedExamDetail?.subjects[0] ??
     null;
+
+  const pendingResults = selectedExamDetail
+    ? selectedExamDetail.subjects.reduce(
+        (count, subject) =>
+          count + selectedExamDetail.students.filter((student) => {
+            const result = selectedExamDetail.resultsBySubjectAndStudent[
+              `${subject.examSubjectId}:${student.studentId}`
+            ];
+            return !result || (!result.isAbsent && result.obtainedMarks === null);
+          }).length,
+        0,
+      )
+    : 0;
 
   return (
     <div className="space-y-5">
@@ -247,7 +261,7 @@ export function ExamsWorkspaceClient({
                         প্রকাশের আগে বিষয় যোগ করুন
                       </span>
                     ) : (
-                      <form action={toggleExamPublishAction}>
+                      <form action={toggleExamPublishAction} onSubmit={() => setConfirmPublication(null)}>
                         <input
                           type="hidden"
                           name="examinationId"
@@ -262,8 +276,24 @@ export function ExamsWorkspaceClient({
                               : "published"
                           }
                         />
+                        {confirmPublication === selectedExamDetail.exam.id ? (
+                          <div className="max-w-sm space-y-2 rounded-xl border border-border bg-secondary/40 p-3">
+                            <p className="text-sm font-semibold">
+                              {selectedExamDetail.exam.status === "published"
+                                ? "ফলাফল খসড়ায় নিলে অভিভাবক আর দেখতে পাবেন না।"
+                                : pendingResults > 0
+                                  ? `এখনো ${toBanglaDigits(pendingResults)}টি বিষয়ভিত্তিক ফল বাকি আছে। তবুও প্রকাশ করবেন?`
+                                  : "ফলাফল প্রকাশ করলে অভিভাবকেরা দেখতে পাবেন।"}
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                              <Button type="submit" size="sm">নিশ্চিত করুন</Button>
+                              <Button type="button" size="sm" variant="outline" onClick={() => setConfirmPublication(null)}>বাতিল</Button>
+                            </div>
+                          </div>
+                        ) : (
                         <Button
-                          type="submit"
+                          type="button"
+                          onClick={() => setConfirmPublication(selectedExamDetail.exam.id)}
                           size="sm"
                           variant={
                             selectedExamDetail.exam.status === "published"
@@ -283,6 +313,7 @@ export function ExamsWorkspaceClient({
                             </>
                           )}
                         </Button>
+                        )}
                       </form>
                     )}
 
